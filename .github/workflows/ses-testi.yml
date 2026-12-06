@@ -26,7 +26,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: ${{ matrix.motor == 'okur' && '3.13' || '3.11' }}
 
       - name: Kurulum (${{ matrix.motor }})
         run: |
@@ -42,8 +42,8 @@ jobs:
             piper)
               pip install piper-tts
               mkdir -p piper-sesler
-              for ad in dfki fahrettin fettah; do
-                python -m piper_tts.download_voices tr_TR-$ad-medium --data-dir piper-sesler
+              for ses in $(python -c "from piper_tts.download_voices import get_voices; print(' '.join(k for k in get_voices() if k.startswith('tr_')))"); do
+                python -m piper_tts.download_voices $ses --data-dir piper-sesler || echo "indirilemedi: $ses"
               done
               ls -la piper-sesler
               ;;

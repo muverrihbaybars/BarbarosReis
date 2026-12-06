@@ -48,11 +48,13 @@ def chatterbox():
 
 
 def piper():
+    import glob
     import wave
     from piper_tts import PiperVoice
 
-    for ad in ["dfki", "fahrettin", "fettah"]:
-        ses = PiperVoice.load(f"piper-sesler/tr_TR-{ad}-medium.onnx")
+    for model in sorted(glob.glob("piper-sesler/*.onnx")):
+        ad = os.path.basename(model)[len("tr_TR-"):-len(".onnx")]
+        ses = PiperVoice.load(model)
 
         def uret(metin, yol, ses=ses):
             with wave.open(yol, "wb") as wf:
