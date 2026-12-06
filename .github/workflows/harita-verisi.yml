@@ -40,6 +40,16 @@ jobs:
             --prerelease --latest=false --target "$GITHUB_SHA" \
             --title "Harita verisi ${{ steps.e.outputs.tarih }}" \
             --notes "Telefon içi Türkiye haritası, rota ve arama verisi. Uygulama içinden indirilir."
+      - name: OSM dosyasını indir (bir kez; diğer işler buradan alır)
+        run: |
+          curl -fsSL --retry 6 --retry-delay 20 --retry-all-errors -o turkey.osm.pbf "$PBF_URL"
+          ls -la turkey.osm.pbf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: osm
+          path: turkey.osm.pbf
+          retention-days: 1
+          compression-level: 0
 
   rota:
     needs: hazirla
@@ -49,8 +59,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Yer aç
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
-      - name: OSM dosyasını indir
-        run: mkdir -p v && curl -fsSL -o v/turkey.osm.pbf "$PBF_URL" && ls -la v
+      - uses: actions/download-artifact@v4
+        with:
+          name: osm
+          path: v
       - name: Valhalla rota verisi
         run: |
           docker pull "$VALHALLA_IMAJ" || { VALHALLA_IMAJ=ghcr.io/valhalla/valhalla:latest; docker pull "$VALHALLA_IMAJ"; echo "VALHALLA_IMAJ=$VALHALLA_IMAJ" >> "$GITHUB_ENV"; }
@@ -88,8 +100,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: OSM dosyasını indir
-        run: mkdir -p h && curl -fsSL -o h/turkey.osm.pbf "$PBF_URL"
+      - uses: actions/download-artifact@v4
+        with:
+          name: osm
+          path: h
       - name: Planetiler ile vektör harita
         working-directory: h
         run: |
@@ -110,8 +124,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install osmium==4.3.2 shapely==2.2.0
-      - name: OSM dosyasını indir
-        run: mkdir -p a && curl -fsSL -o a/turkey.osm.pbf "$PBF_URL"
+      - uses: actions/download-artifact@v4
+        with:
+          name: osm
+          path: a
       - name: Stil, yazı tipi, semboller
         run: |
           python3 harita-verisi/stil_hazirla.py a/stil
