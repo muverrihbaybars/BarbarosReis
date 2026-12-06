@@ -3,6 +3,9 @@ name: APK derle
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'ses-testi/**'
+      - '.github/workflows/ses-testi.yml'
   workflow_dispatch:
 
 permissions:

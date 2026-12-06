@@ -1,0 +1,101 @@
+name: Ses testi
+
+# Aynı cümleleri birkaç açık kaynak Türkçe sesle üretir; sonuçlar
+# "ses-testi-sonuc" dalına MP3 olarak konur.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'ses-testi/**'
+      - '.github/workflows/ses-testi.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  uret:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [yazgi, chatterbox, piper, okur]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Kurulum (${{ matrix.motor }})
+        run: |
+          python -m pip install -U pip
+          case "${{ matrix.motor }}" in
+            yazgi)
+              pip install soundfile "yazgi-tts[hub] @ https://huggingface.co/erkamk/yazgi-tts-1/resolve/main/dist/yazgi_tts-0.1.0-py3-none-any.whl"
+              ;;
+            chatterbox)
+              pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+              pip install chatterbox-tts
+              ;;
+            piper)
+              pip install piper-tts
+              mkdir -p piper-sesler
+              for ad in dfki fahrettin fettah; do
+                python -m piper_tts.download_voices tr_TR-$ad-medium --data-dir piper-sesler
+              done
+              ls -la piper-sesler
+              ;;
+            okur)
+              pip install "okur @ git+https://github.com/ahmethakanbesel/okur-tts" "huggingface_hub[cli]"
+              hf download ahakan/okur-tts --local-dir okur-model
+              ;;
+          esac
+
+      - name: Seslendir
+        run: python ses-testi/uret.py ${{ matrix.motor }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ses-${{ matrix.motor }}
+          path: cikti/
+          if-no-files-found: ignore
+
+  topla:
+    needs: uret
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: ham
+          merge-multiple: true
+
+      - name: MP3'e çevir ve ses düzeyini eşitle
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          mkdir -p sonuc
+          for d in ham/*/; do
+            ad=$(basename "$d"); mkdir -p "sonuc/$ad"
+            for f in "$d"*.wav; do
+              [ -s "$f" ] || continue
+              ffmpeg -loglevel error -y -i "$f" -af "loudnorm=I=-16:TP=-1.5,apad=pad_dur=0.2" -ac 1 -ar 24000 -b:a 64k "sonuc/$ad/$(basename "${f%.wav}").mp3"
+            done
+          done
+          cp ses-testi/cumleler.txt sonuc/
+          ls sonuc | tee sonuc/sesler.txt
+          du -sh sonuc
+
+      - name: Sonuç dalına gönder
+        run: |
+          cd sonuc
+          git init -q -b ses-testi-sonuc
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Ses testi sonuçları (${{ github.run_number }})"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ses-testi-sonuc
