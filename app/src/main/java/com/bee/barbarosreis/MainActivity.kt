@@ -2,21 +2,45 @@ package com.bee.barbarosreis
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.location.Location
 import android.os.Bundle
 import android.os.Looper
+import android.speech.tts.TextToSpeech
+import android.util.TypedValue
+import android.view.View
 import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.widget.doAfterTextChanged
+import com.bee.barbarosreis.arama.AdresArama
+import com.bee.barbarosreis.arama.Yer
 import com.bee.barbarosreis.databinding.ActivityMainBinding
+import com.bee.barbarosreis.nav.Komutlar
+import com.bee.barbarosreis.nav.Simulasyon
+import com.bee.barbarosreis.nav.Yonlendirici
+import com.bee.barbarosreis.rota.Nokta
+import com.bee.barbarosreis.rota.OsrmMotoru
+import com.bee.barbarosreis.rota.Rota
+import com.bee.barbarosreis.rota.RotaMotoru
+import com.bee.barbarosreis.ses.Seslendirici
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.location.LocationComponentActivationOptions
 import org.maplibre.android.location.LocationComponentOptions
+import org.maplibre.android.location.engine.LocationEngine
 import org.maplibre.android.location.engine.LocationEngineCallback
 import org.maplibre.android.location.engine.LocationEngineRequest
 import org.maplibre.android.location.engine.LocationEngineResult
@@ -24,18 +48,50 @@ import org.maplibre.android.location.modes.CameraMode
 import org.maplibre.android.location.modes.RenderMode
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.Style
+import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.Property
+import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.sources.GeoJsonSource
+import org.maplibre.geojson.Feature
+import org.maplibre.geojson.FeatureCollection
+import org.maplibre.geojson.LineString
+import org.maplibre.geojson.Point
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 
 /**
- * Barbaros Reis — 1. aşama: harita, mavi nokta, takip modu.
- * Test haritası internetten gelir (OpenFreeMap). Çevrimdışı harita 3. aşamada.
+ * Barbaros Reis — 2. aşama: adres arama, rota, Türkçe sesli yönlendirme,
+ * rotadan çıkınca yeniden hesap, deneme sürüşü.
  */
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
+
+    private enum class Mod { SERBEST, ONIZLEME, SURUS }
 
     private lateinit var b: ActivityMainBinding
     private var map: MapLibreMap? = null
     private var takipte = true
     private var konumMotoruCalisiyor = false
+    private var yonYukari = true // true: gidiş yönü yukarı, false: kuzey yukarı
+
+    private var mod = Mod.SERBEST
+    private var sonKonum: Location? = null
+    private var hedef: Yer? = null
+    private var rota: Rota? = null
+    private var hesaplaniyor = false
+    private var simulasyon: Simulasyon? = null
+    private var gercekMotor: LocationEngine? = null
+
+    private val motor: RotaMotoru = OsrmMotoru()
+    private val isci = Executors.newSingleThreadExecutor()
+    private val yonlendirici = Yonlendirici(this)
+    private lateinit var seslendirici: Seslendirici
+
+    private var rotaKaynagi: GeoJsonSource? = null
+    private var hedefKaynagi: GeoJsonSource? = null
 
     private val izinIste = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -47,12 +103,22 @@ class MainActivity : AppCompatActivity() {
     private val konumDinleyici = object : LocationEngineCallback<LocationEngineResult> {
         override fun onSuccess(result: LocationEngineResult?) {
             val k = result?.lastLocation ?: return
-            val kmh = if (k.hasSpeed()) (k.speed * 3.6f).roundToInt() else 0
-            b.hiz.text = kmh.toString()
-            b.dogruluk.text = getString(R.string.dogruluk, k.accuracy.roundToInt())
+            if (simulasyon != null) return
+            konumIsle(k)
         }
         override fun onFailure(exception: Exception) {
             b.dogruluk.text = getString(R.string.gps_yok)
+        }
+    }
+
+    private val geri = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            when {
+                b.sonucKart.visibility == View.VISIBLE -> sonuclariKapat()
+                mod == Mod.SURUS -> surusuBitir()
+                mod == Mod.ONIZLEME -> onizlemeyiKapat()
+            }
+            geriyiGuncelle()
         }
     }
 
@@ -62,28 +128,70 @@ class MainActivity : AppCompatActivity() {
         b = ActivityMainBinding.inflate(layoutInflater)
         setContentView(b.root)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        onBackPressedDispatcher.addCallback(this, geri)
+
+        seslendirici = Seslendirici(this) { tamam ->
+            if (!tamam) runOnUiThread { turkceSesYok() }
+        }
 
         b.mapView.onCreate(savedInstanceState)
         b.mapView.getMapAsync { m ->
             map = m
-            // Başlangıç: Düzce
             m.cameraPosition = CameraPosition.Builder()
                 .target(LatLng(40.8438, 31.1565)).zoom(11.0).build()
             m.uiSettings.isCompassEnabled = true
-            m.uiSettings.setCompassMargins(0, 220, 32, 0)
+            m.uiSettings.setCompassMargins(0, 420, 32, 0)
             m.uiSettings.isAttributionEnabled = true
             m.uiSettings.isLogoEnabled = false
-            m.setStyle(Style.Builder().fromUri(haritaStili())) { konumIzniKontrol() }
+            m.setStyle(Style.Builder().fromUri(haritaStili())) { stil ->
+                rotaKatmanlariniKur(stil)
+                konumIzniKontrol()
+            }
             m.addOnCameraMoveStartedListener { neden ->
                 if (neden == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) {
                     takibiBirak()
                 }
             }
+            m.addOnMapLongClickListener { p ->
+                if (mod != Mod.SURUS) haritadanHedefSec(Nokta(p.latitude, p.longitude))
+                true
+            }
         }
 
         b.takipDugmesi.setOnClickListener { takibeGec() }
         b.yonDugmesi.setOnClickListener { yonModunuDegistir() }
+
+        b.aramaKutusu.setOnEditorActionListener { _, eylem, _ ->
+            if (eylem == EditorInfo.IME_ACTION_SEARCH) { ara(); true } else false
+        }
+        b.aramaKutusu.doAfterTextChanged {
+            b.aramaTemizle.visibility = if (it.isNullOrEmpty()) View.GONE else View.VISIBLE
+        }
+        b.aramaTemizle.setOnClickListener {
+            b.aramaKutusu.setText("")
+            sonuclariKapat()
+        }
+
+        b.anaDugme.setOnClickListener {
+            if (mod == Mod.SURUS) surusuBitir() else surusuBaslat(deneme = false)
+        }
+        b.denemeDugmesi.setOnClickListener {
+            val s = simulasyon
+            if (s != null) {
+                val h = s.hiziDegistir()
+                b.denemeDugmesi.text = getString(R.string.deneme_hiz, h)
+            } else {
+                surusuBaslat(deneme = true)
+            }
+        }
+        b.iptalDugmesi.setOnClickListener { onizlemeyiKapat() }
+        b.sesDugmesi.setOnClickListener {
+            seslendirici.sessiz = !seslendirici.sessiz
+            b.sesDugmesi.text = getString(if (seslendirici.sessiz) R.string.ses_kapali else R.string.ses_acik)
+        }
     }
+
+    // ---------------------------------------------------------------- Harita
 
     private fun gece(): Boolean =
         (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
@@ -92,6 +200,59 @@ class MainActivity : AppCompatActivity() {
     private fun haritaStili(): String =
         if (gece()) "https://tiles.openfreemap.org/styles/dark"
         else "https://tiles.openfreemap.org/styles/liberty"
+
+    /** Rota çizgisi ve hedef işareti (konum okunun altında kalsın diye önce eklenir). */
+    private fun rotaKatmanlariniKur(stil: Style) {
+        val bos = FeatureCollection.fromFeatures(arrayOf<Feature>())
+        val rk = GeoJsonSource("rota", bos)
+        val hk = GeoJsonSource("hedef", bos)
+        stil.addSource(rk)
+        stil.addSource(hk)
+        stil.addLayer(
+            LineLayer("rota-kenar", "rota").withProperties(
+                PropertyFactory.lineColor("#0B2545"),
+                PropertyFactory.lineWidth(11f),
+                PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+                PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+            )
+        )
+        stil.addLayer(
+            LineLayer("rota-cizgi", "rota").withProperties(
+                PropertyFactory.lineColor("#3D8BFD"),
+                PropertyFactory.lineWidth(7f),
+                PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+                PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+            )
+        )
+        stil.addLayer(
+            CircleLayer("hedef-nokta", "hedef").withProperties(
+                PropertyFactory.circleColor("#E0A458"),
+                PropertyFactory.circleRadius(9f),
+                PropertyFactory.circleStrokeColor("#0B2545"),
+                PropertyFactory.circleStrokeWidth(3f),
+            )
+        )
+        rotaKaynagi = rk
+        hedefKaynagi = hk
+    }
+
+    private fun rotayiCiz(r: Rota?) {
+        val k = rotaKaynagi ?: return
+        if (r == null) {
+            k.setGeoJson(FeatureCollection.fromFeatures(arrayOf<Feature>()))
+            return
+        }
+        val cizgi = LineString.fromLngLats(r.noktalar.map { Point.fromLngLat(it.lon, it.lat) })
+        k.setGeoJson(Feature.fromGeometry(cizgi))
+    }
+
+    private fun hedefiCiz(y: Yer?) {
+        val k = hedefKaynagi ?: return
+        if (y == null) k.setGeoJson(FeatureCollection.fromFeatures(arrayOf<Feature>()))
+        else k.setGeoJson(Feature.fromGeometry(Point.fromLngLat(y.nokta.lon, y.nokta.lat)))
+    }
+
+    // ---------------------------------------------------------------- Konum
 
     private fun konumIzniKontrol() {
         val ince = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
@@ -126,15 +287,22 @@ class MainActivity : AppCompatActivity() {
         )
         lc.isLocationComponentEnabled = true
         lc.renderMode = RenderMode.GPS
+        gercekMotor = lc.locationEngine
         takibeGec()
 
         if (!konumMotoruCalisiyor) {
-            lc.locationEngine?.requestLocationUpdates(istek, konumDinleyici, Looper.getMainLooper())
+            gercekMotor?.requestLocationUpdates(istek, konumDinleyici, Looper.getMainLooper())
             konumMotoruCalisiyor = true
         }
     }
 
-    private var yonYukari = true // true: gidiş yönü yukarı, false: kuzey yukarı
+    private fun konumIsle(k: Location) {
+        sonKonum = k
+        val kmh = if (k.hasSpeed()) (k.speed * 3.6f).roundToInt() else 0
+        b.hiz.text = kmh.toString()
+        b.dogruluk.text = getString(R.string.dogruluk, k.accuracy.roundToInt())
+        if (mod == Mod.SURUS) yonlendirici.konumGeldi(k)
+    }
 
     private fun takibeGec() {
         val m = map ?: return
@@ -158,6 +326,282 @@ class MainActivity : AppCompatActivity() {
         if (takipte) takibeGec()
     }
 
+    private fun simdikiNokta(): Nokta? {
+        val k = sonKonum ?: map?.locationComponent?.let {
+            if (it.isLocationComponentActivated) it.lastKnownLocation else null
+        } ?: return null
+        return Nokta(k.latitude, k.longitude)
+    }
+
+    // ---------------------------------------------------------------- Arama
+
+    private fun ara() {
+        val q = b.aramaKutusu.text.toString().trim()
+        if (q.length < 2) return
+        klavyeyiKapat()
+        yukleniyor(true)
+        val yakin = simdikiNokta()
+        arkaPlanda({ AdresArama.ara(q, yakin) }) { sonuc ->
+            yukleniyor(false)
+            sonuc.onSuccess { sonuclariGoster(it) }
+                .onFailure { hata("Arama yapılamadı. İnternet bağlantısını kontrol et.") }
+        }
+    }
+
+    private fun sonuclariGoster(liste: List<Yer>) {
+        val kap = b.sonucListesi
+        kap.removeAllViews()
+        if (liste.isEmpty()) {
+            kap.addView(satir("Sonuç bulunamadı", "Başka bir yazım dene ya da haritada uzun bas", null))
+        } else {
+            liste.forEach { y -> kap.addView(satir(y.baslik, y.ayrinti, y)) }
+        }
+        b.sonucKart.visibility = View.VISIBLE
+        geriyiGuncelle()
+    }
+
+    private fun satir(baslik: String, ayrinti: String, yer: Yer?): View {
+        val dp = { v: Int -> TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt() }
+        val l = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+            val tv = TypedValue()
+            context.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)
+            setBackgroundResource(tv.resourceId)
+            isClickable = true
+        }
+        l.addView(TextView(this).apply {
+            text = baslik
+            textSize = 16f
+            setTextColor(ContextCompat.getColor(context, R.color.yazi))
+        })
+        if (ayrinti.isNotBlank()) l.addView(TextView(this).apply {
+            text = ayrinti
+            textSize = 13f
+            setTextColor(ContextCompat.getColor(context, R.color.yazi_soluk))
+        })
+        if (yer != null) l.setOnClickListener {
+            sonuclariKapat()
+            hedefSec(yer)
+        }
+        return l
+    }
+
+    private fun sonuclariKapat() {
+        b.sonucKart.visibility = View.GONE
+        klavyeyiKapat()
+        geriyiGuncelle()
+    }
+
+    private fun klavyeyiKapat() {
+        getSystemService(InputMethodManager::class.java)
+            ?.hideSoftInputFromWindow(b.aramaKutusu.windowToken, 0)
+        b.aramaKutusu.clearFocus()
+    }
+
+    private fun haritadanHedefSec(n: Nokta) {
+        val gecici = Yer("Seçilen nokta", "", n)
+        hedefSec(gecici)
+        arkaPlanda({ AdresArama.tersAra(n) }) { s ->
+            val y = s.getOrNull() ?: return@arkaPlanda
+            if (hedef === gecici) {
+                hedef = y
+                if (mod == Mod.ONIZLEME) b.altBaslik.text = y.baslik
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- Rota
+
+    private fun hedefSec(y: Yer) {
+        val bas = simdikiNokta()
+        if (bas == null) {
+            hata("Konumun henüz bulunamadı. Biraz bekle, sonra tekrar dene.")
+            return
+        }
+        hedef = y
+        hedefiCiz(y)
+        yukleniyor(true)
+        arkaPlanda({ motor.hesapla(bas, y.nokta, null) }) { s ->
+            yukleniyor(false)
+            s.onSuccess { r -> onizlemeGoster(r) }
+                .onFailure { hata("Rota hesaplanamadı: ${it.message ?: "bağlantı hatası"}") }
+        }
+    }
+
+    private fun onizlemeGoster(r: Rota) {
+        rota = r
+        mod = Mod.ONIZLEME
+        rotayiCiz(r)
+        b.aramaKart.visibility = View.VISIBLE
+        b.manevraKart.visibility = View.GONE
+        b.altKart.visibility = View.VISIBLE
+        b.altBaslik.text = hedef?.baslik ?: ""
+        b.altBilgi.text = "${Komutlar.mesafeYazi(r.toplam)} · ${Komutlar.sureYazi(r.sure)} · varış ${varisSaati(r.sure)}"
+        b.anaDugme.text = getString(R.string.yola_cik)
+        b.denemeDugmesi.text = getString(R.string.deneme)
+        b.denemeDugmesi.visibility = View.VISIBLE
+        b.iptalDugmesi.visibility = View.VISIBLE
+        b.sesDugmesi.visibility = View.GONE
+        geriyiGuncelle()
+
+        // Tüm rotayı ekrana sığdır
+        val m = map ?: return
+        if (m.locationComponent.isLocationComponentActivated) {
+            m.locationComponent.cameraMode = CameraMode.NONE
+        }
+        takibiBirak()
+        val sinir = LatLngBounds.Builder()
+            .includes(r.noktalar.map { LatLng(it.lat, it.lon) })
+            .build()
+        val ust = b.ustAlan.height + 60
+        val alt = b.altKart.height.coerceAtLeast(400) + 60
+        m.animateCamera(CameraUpdateFactory.newLatLngBounds(sinir, 80, ust, 80, alt), 800)
+    }
+
+    private fun onizlemeyiKapat() {
+        mod = Mod.SERBEST
+        rota = null
+        hedef = null
+        rotayiCiz(null)
+        hedefiCiz(null)
+        b.altKart.visibility = View.GONE
+        geriyiGuncelle()
+        takibeGec()
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun surusuBaslat(deneme: Boolean) {
+        val r = rota ?: return
+        mod = Mod.SURUS
+        b.aramaKart.visibility = View.GONE
+        b.sonucKart.visibility = View.GONE
+        b.manevraKart.visibility = View.VISIBLE
+        b.manevraMesafe.text = ""
+        b.manevraMetni.text = "Rota hazır"
+        b.yolAdi.text = hedef?.baslik ?: ""
+        b.anaDugme.text = getString(R.string.bitir)
+        b.iptalDugmesi.visibility = View.GONE
+        b.sesDugmesi.visibility = View.VISIBLE
+        b.altBaslik.text = Komutlar.sureYazi(r.sure)
+        b.altBilgi.text = "${Komutlar.mesafeYazi(r.toplam)} · varış ${varisSaati(r.sure)}"
+
+        yonlendirici.baslat(r, ilk = true)
+        yonYukari = true
+        b.yonDugmesi.text = getString(R.string.yon_gidis)
+        takibeGec()
+
+        if (deneme) {
+            val lc = map?.locationComponent
+            if (lc != null && lc.isLocationComponentActivated) lc.locationEngine = null
+            val s = Simulasyon(r) { k ->
+                if (lc != null && lc.isLocationComponentActivated) lc.forceLocationUpdate(k)
+                konumIsle(k)
+            }
+            simulasyon = s
+            b.denemeDugmesi.visibility = View.VISIBLE
+            b.denemeDugmesi.text = getString(R.string.deneme_hiz, s.hizKmsa)
+            s.basla()
+        } else {
+            b.denemeDugmesi.visibility = View.GONE
+            sonKonum?.let { yonlendirici.konumGeldi(it) }
+        }
+        geriyiGuncelle()
+    }
+
+    private fun surusuBitir() {
+        simulasyon?.dur()
+        if (simulasyon != null) {
+            val lc = map?.locationComponent
+            if (lc != null && lc.isLocationComponentActivated) lc.locationEngine = gercekMotor
+            simulasyon = null
+        }
+        yonlendirici.bitir()
+        b.manevraKart.visibility = View.GONE
+        b.aramaKart.visibility = View.VISIBLE
+        onizlemeyiKapat()
+    }
+
+    private fun varisSaati(sn: Double): String =
+        SimpleDateFormat("HH:mm", Locale("tr", "TR"))
+            .format(Date(System.currentTimeMillis() + (sn * 1000).toLong()))
+
+    // ------------------------------------------------- Yonlendirici.Dinleyici
+
+    override fun konus(metin: String, acil: Boolean) = seslendirici.konus(metin, acil)
+
+    override fun ekranGuncelle(durum: Yonlendirici.Durum) {
+        b.okIsareti.text = durum.ok
+        b.manevraMesafe.text = durum.mesafe
+        b.manevraMetni.text = durum.komut
+        b.yolAdi.text = durum.yolAdi
+        b.yolAdi.visibility = if (durum.yolAdi.isBlank()) View.GONE else View.VISIBLE
+        if (durum.kalanMesafe > 0) {
+            b.altBaslik.text = Komutlar.sureYazi(durum.kalanSure)
+            b.altBilgi.text = "${Komutlar.mesafeYazi(durum.kalanMesafe)} · varış ${varisSaati(durum.kalanSure)}"
+        }
+    }
+
+    override fun rotadanCikildi(konum: Location) {
+        val y = hedef ?: return
+        if (hesaplaniyor) return
+        hesaplaniyor = true
+        seslendirici.konus("Rota yeniden hesaplanıyor.", true)
+        b.manevraMetni.text = "Rota yeniden hesaplanıyor…"
+        val bas = Nokta(konum.latitude, konum.longitude)
+        val yon = if (konum.hasBearing() && konum.speed > 3f) konum.bearing else null
+        arkaPlanda({ motor.hesapla(bas, y.nokta, yon) }) { s ->
+            hesaplaniyor = false
+            if (mod != Mod.SURUS) return@arkaPlanda
+            s.onSuccess { r ->
+                rota = r
+                rotayiCiz(r)
+                yonlendirici.baslat(r, ilk = false)
+                sonKonum?.let { yonlendirici.konumGeldi(it) }
+            }.onFailure {
+                b.manevraMetni.text = "Rota alınamadı, tekrar denenecek"
+            }
+        }
+    }
+
+    override fun varildi() {
+        simulasyon?.dur()
+        b.root.postDelayed({ if (mod == Mod.SURUS) surusuBitir() }, 8000)
+    }
+
+    // ---------------------------------------------------------------- Yardımcılar
+
+    private fun <T> arkaPlanda(is_: () -> T, sonra: (Result<T>) -> Unit) {
+        isci.execute {
+            val s = runCatching(is_)
+            runOnUiThread { if (!isFinishing && !isDestroyed) sonra(s) }
+        }
+    }
+
+    private fun yukleniyor(v: Boolean) {
+        b.yukleniyor.visibility = if (v) View.VISIBLE else View.GONE
+    }
+
+    private fun hata(m: String) = Toast.makeText(this, m, Toast.LENGTH_LONG).show()
+
+    private fun geriyiGuncelle() {
+        geri.isEnabled = mod != Mod.SERBEST || b.sonucKart.visibility == View.VISIBLE
+    }
+
+    private fun turkceSesYok() {
+        Toast.makeText(
+            this,
+            "Telefonda Türkçe ses paketi yok. Açılan ekrandan Türkçe sesi indir.",
+            Toast.LENGTH_LONG
+        ).show()
+        try {
+            startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))
+        } catch (_: Exception) {
+        }
+    }
+
+    // ---------------------------------------------------------------- Yaşam döngüsü
+
     override fun onStart() { super.onStart(); b.mapView.onStart() }
     override fun onResume() { super.onResume(); b.mapView.onResume() }
     override fun onPause() { b.mapView.onPause(); super.onPause() }
@@ -167,9 +611,10 @@ class MainActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState); b.mapView.onSaveInstanceState(outState)
     }
     override fun onDestroy() {
-        if (konumMotoruCalisiyor) {
-            map?.locationComponent?.locationEngine?.removeLocationUpdates(konumDinleyici)
-        }
+        simulasyon?.dur()
+        if (konumMotoruCalisiyor) gercekMotor?.removeLocationUpdates(konumDinleyici)
+        seslendirici.kapat()
+        isci.shutdownNow()
         b.mapView.onDestroy()
         super.onDestroy()
     }

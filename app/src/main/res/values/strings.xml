@@ -8,4 +8,12 @@
     <string name="yon_gidis">Gidiş yönü yukarı</string>
     <string name="yon_kuzey">Kuzey yukarı</string>
     <string name="izin_yok">Konum izni olmadan yol gösteremem. Ayarlar’dan izin verebilirsin.</string>
+    <string name="nereye">Nereye gidiyoruz?</string>
+    <string name="yola_cik">Yola çık</string>
+    <string name="deneme">Deneme</string>
+    <string name="iptal">İptal</string>
+    <string name="bitir">Bitir</string>
+    <string name="ses_acik">Ses açık</string>
+    <string name="ses_kapali">Ses kapalı</string>
+    <string name="deneme_hiz">%1$d km/sa</string>
 </resources>

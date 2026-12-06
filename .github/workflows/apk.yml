@@ -24,7 +24,14 @@ jobs:
       - name: APK derle
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          set -o pipefail
+          ./gradlew assembleDebug --no-daemon 2>&1 | tee derleme.log
+
+      - name: Hataları özetle
+        if: failure()
+        run: |
+          OZET=$(grep -E "^e: |error:|What went wrong|AAPT|Unresolved|> " derleme.log | head -40 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')
+          echo "::error title=Derleme hatası::${OZET}"
 
       - name: APK adını düzelt
         run: cp app/build/outputs/apk/debug/app-debug.apk BarbarosReis-${{ github.run_number }}.apk
@@ -38,7 +45,7 @@ jobs:
       - name: Sürüm sayfasına koy (telefondan indirmek için)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.${{ github.run_number }}
-          name: Barbaros Reis 0.1.${{ github.run_number }}
-          body: "1. aşama test sürümü: harita, konum, takip modu."
+          tag_name: v0.2.${{ github.run_number }}
+          name: Barbaros Reis 0.2.${{ github.run_number }}
+          body: "2. aşama test sürümü: adres arama, rota, Türkçe sesli yönlendirme, yeniden hesap, deneme sürüşü."
           files: BarbarosReis-${{ github.run_number }}.apk
