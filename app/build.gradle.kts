@@ -55,6 +55,9 @@ kotlin {
 dependencies {
     // Telefon içi rota motoru (Valhalla 3.9)
     implementation("io.github.rallista:valhalla-mobile:0.6.6")
+    // 0.6.6 yapılandırma türlerini derleme yoluna koymuyor; elle ekleniyor
+    implementation("io.github.rallista:valhalla-models-config:0.6.0")
+    implementation("io.github.rallista:valhalla-models:0.6.0")
     implementation("org.maplibre.gl:android-sdk:11.8.8")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
