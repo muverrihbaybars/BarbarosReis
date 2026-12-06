@@ -6,6 +6,8 @@ plugins {
 android {
     namespace = "com.bee.barbarosreis"
     compileSdk = 36
+    // Yerel kütüphanelerin hata ayıklama bilgisi silinsin (Valhalla 133 MB -> ~8 MB)
+    System.getenv("ANDROID_NDK_LATEST_HOME")?.let { ndkPath = it }
 
     defaultConfig {
         applicationId = "com.bee.barbarosreis"
