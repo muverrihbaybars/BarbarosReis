@@ -5,14 +5,16 @@ plugins {
 
 android {
     namespace = "com.bee.barbarosreis"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.bee.barbarosreis"
         minSdk = 26
         targetSdk = 35
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "0.2.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
+        versionName = "0.3.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
+        // Redmi Note 13 Pro+ ve tabletler 64 bit ARM; APK küçük kalsın
+        ndk { abiFilters += listOf("arm64-v8a") }
     }
 
     signingConfigs {
@@ -39,12 +41,21 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
     buildFeatures { viewBinding = true }
+    packaging {
+        // MapLibre ve Valhalla aynı C++ kütüphanesini getirebilir
+        jniLibs { pickFirsts += "**/libc++_shared.so" }
+    }
+}
+
+kotlin {
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
 
 dependencies {
-    implementation("org.maplibre.gl:android-sdk:11.8.0")
+    // Telefon içi rota motoru (Valhalla 3.9)
+    implementation("io.github.rallista:valhalla-mobile:0.6.6")
+    implementation("org.maplibre.gl:android-sdk:11.8.8")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.activity:activity-ktx:1.9.3")

@@ -5,8 +5,7 @@ import java.io.IOException
 import java.util.Locale
 
 /**
- * Rota hesaplayan motorun ortak yüzü. 2. aşamada internetten (OSRM) çalışır;
- * 3. aşamada telefon içi GraphHopper aynı yüzle takılacak.
+ * Rota hesaplayan motorun ortak yüzü: telefon içi Valhalla ya da internetteki OSRM.
  */
 interface RotaMotoru {
     /** Arka planda çağrılır. yon: araç yönü (derece), bilinmiyorsa null. */
@@ -26,10 +25,17 @@ class OsrmMotoru : RotaMotoru {
             val d = ((yon.toInt() % 360) + 360) % 360
             adres += "&bearings=$d,60;"
         }
-        return coz(Ag.getir(adres))
+        return OsrmCozucu.coz(Ag.getir(adres))
     }
+}
 
-    private fun coz(json: String): Rota {
+/**
+ * OSRM biçimindeki rota cevabını çözer. İnternetteki OSRM de telefon içi Valhalla da
+ * (format = osrm) bu biçimde cevap verir; yönlendirme kodu ikisinde de aynı kalır.
+ */
+object OsrmCozucu {
+
+    fun coz(json: String): Rota {
         val kok = JSONObject(json)
         if (kok.optString("code") != "Ok") {
             throw IOException("Rota bulunamadı (${kok.optString("code")})")

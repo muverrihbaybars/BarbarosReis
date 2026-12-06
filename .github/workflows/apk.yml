@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -50,7 +50,7 @@ jobs:
       - name: Sürüm sayfasına koy (telefondan indirmek için)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.${{ github.run_number }}
-          name: Barbaros Reis 0.2.${{ github.run_number }}
-          body: "2. aşama test sürümü: adres arama, rota, Türkçe sesli yönlendirme, yeniden hesap, deneme sürüşü."
+          tag_name: v0.3.${{ github.run_number }}
+          name: Barbaros Reis 0.3.${{ github.run_number }}
+          body: "3. aşama: çevrimdışı harita, telefon içi rota (Valhalla) ve adres arama. Haritayı indirmek için arama kutusundaki ⋮ düğmesi."
           files: BarbarosReis-${{ github.run_number }}.apk

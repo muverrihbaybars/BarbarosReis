@@ -10,13 +10,31 @@ import java.util.Locale
 data class Yer(val baslik: String, val ayrinti: String, val nokta: Nokta)
 
 /**
- * Adres arama: 2. aşamada OpenStreetMap Nominatim (internet).
- * Kullanım kuralı: saniyede en fazla 1 istek; bu yüzden sadece "Ara"ya basınca sorgulanır.
- * 3. aşamada telefon içi dizin gelecek.
+ * Adres arama: telefon içi dizin (arama.db) varsa önce o; yoksa ya da sonuç çıkmazsa
+ * OpenStreetMap Nominatim (internet). Nominatim kuralı: saniyede en fazla 1 istek;
+ * bu yüzden sadece "Ara"ya basınca sorgulanır.
  */
 object AdresArama {
 
+    /** Telefon içi arama; MainActivity veri kurulunca ayarlar. */
+    @Volatile var yerel: YerelArama? = null
+
     fun ara(sorgu: String, yakin: Nokta?): List<Yer> {
+        val y = yerel
+        if (y != null) {
+            val s = runCatching { y.ara(sorgu, yakin) }.getOrDefault(emptyList())
+            if (s.isNotEmpty()) return s
+            return runCatching { internettenAra(sorgu, yakin) }.getOrDefault(emptyList())
+        }
+        return internettenAra(sorgu, yakin)
+    }
+
+    fun tersAra(n: Nokta): Yer? {
+        yerel?.let { y -> runCatching { y.tersAra(n) }.getOrNull()?.let { return it } }
+        return runCatching { internettenTersAra(n) }.getOrNull()
+    }
+
+    private fun internettenAra(sorgu: String, yakin: Nokta?): List<Yer> {
         val q = URLEncoder.encode(sorgu, "UTF-8")
         var adres = "https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=tr" +
             "&accept-language=tr&limit=8&q=$q"
@@ -36,7 +54,7 @@ object AdresArama {
         return sonuc
     }
 
-    fun tersAra(n: Nokta): Yer? {
+    private fun internettenTersAra(n: Nokta): Yer? {
         val adres = String.format(
             Locale.US,
             "https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=tr&zoom=17&lat=%.6f&lon=%.6f",

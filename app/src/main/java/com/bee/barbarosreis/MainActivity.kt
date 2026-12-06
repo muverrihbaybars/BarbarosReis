@@ -29,10 +29,15 @@ import com.bee.barbarosreis.nav.Komutlar
 import com.bee.barbarosreis.nav.Simulasyon
 import com.bee.barbarosreis.nav.Yonlendirici
 import com.bee.barbarosreis.rota.Nokta
-import com.bee.barbarosreis.rota.OsrmMotoru
+import com.bee.barbarosreis.rota.KarmaMotor
+import com.bee.barbarosreis.rota.ValhallaMotoru
 import com.bee.barbarosreis.rota.Rota
 import com.bee.barbarosreis.rota.RotaMotoru
 import com.bee.barbarosreis.ses.Seslendirici
+import com.bee.barbarosreis.arama.YerelArama
+import com.bee.barbarosreis.veri.Indirici
+import com.bee.barbarosreis.veri.VeriDeposu
+import com.bee.barbarosreis.veri.VeriPenceresi
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -64,8 +69,9 @@ import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 
 /**
- * Barbaros Reis — 2. aşama: adres arama, rota, Türkçe sesli yönlendirme,
- * rotadan çıkınca yeniden hesap, deneme sürüşü.
+ * Barbaros Reis — harita, adres arama, rota, Türkçe sesli yönlendirme,
+ * rotadan çıkınca yeniden hesap, deneme sürüşü. Harita verisi telefona indirildiyse
+ * harita, rota ve arama internetsiz çalışır; indirilmediyse internetten gelir.
  */
 class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
 
@@ -85,8 +91,13 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     private var simulasyon: Simulasyon? = null
     private var gercekMotor: LocationEngine? = null
 
-    private val motor: RotaMotoru = OsrmMotoru()
+    private lateinit var depo: VeriDeposu
+    private lateinit var indirici: Indirici
+    @Volatile private var valhalla: ValhallaMotoru? = null
+    private val motor = KarmaMotor({ valhalla })
     private val isci = Executors.newSingleThreadExecutor()
+    private val veriIscisi = Executors.newSingleThreadExecutor()
+    private var veriSorulduMu = false
     private val yonlendirici = Yonlendirici(this)
     private lateinit var seslendirici: Seslendirici
 
@@ -134,6 +145,10 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             if (!tamam) runOnUiThread { turkceSesYok() }
         }
 
+        depo = VeriDeposu(this)
+        indirici = Indirici(this, depo)
+        yerelVeriyiAc()
+
         b.mapView.onCreate(savedInstanceState)
         b.mapView.getMapAsync { m ->
             map = m
@@ -143,10 +158,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             m.uiSettings.setCompassMargins(0, 420, 32, 0)
             m.uiSettings.isAttributionEnabled = true
             m.uiSettings.isLogoEnabled = false
-            m.setStyle(Style.Builder().fromUri(haritaStili())) { stil ->
-                rotaKatmanlariniKur(stil)
-                konumIzniKontrol()
-            }
+            stiliYukle { konumIzniKontrol() }
             m.addOnCameraMoveStartedListener { neden ->
                 if (neden == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) {
                     takibiBirak()
@@ -185,6 +197,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             }
         }
         b.iptalDugmesi.setOnClickListener { onizlemeyiKapat() }
+        b.veriDugmesi.setOnClickListener { veriPenceresi() }
         b.sesDugmesi.setOnClickListener {
             seslendirici.sessiz = !seslendirici.sessiz
             b.sesDugmesi.text = getString(if (seslendirici.sessiz) R.string.ses_kapali else R.string.ses_acik)
@@ -197,9 +210,78 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
 
-    private fun haritaStili(): String =
+    private fun internetStili(): String =
         if (gece()) "https://tiles.openfreemap.org/styles/dark"
         else "https://tiles.openfreemap.org/styles/liberty"
+
+    /** Telefonda harita verisi varsa çevrimdışı stil, yoksa internetteki stil. */
+    private fun stiliYukle(sonra: () -> Unit = {}) {
+        val m = map ?: return
+        val yerelStil = runCatching { depo.stilJson(gece()) }.getOrNull()
+        val kurucu = if (yerelStil != null) Style.Builder().fromJson(yerelStil)
+        else Style.Builder().fromUri(internetStili())
+        m.setStyle(kurucu) { stil ->
+            rotaKatmanlariniKur(stil)
+            rota?.let { rotayiCiz(it) }
+            hedefiCiz(hedef)
+            sonra()
+        }
+    }
+
+    // ---------------------------------------------------------------- Telefon içi veri
+
+    /** Rota motorunu ve arama dizinini (varsa) açar. */
+    private fun yerelVeriyiAc() {
+        veriIscisi.execute {
+            if (depo.rotaVar() && valhalla == null) {
+                valhalla = ValhallaMotoru(applicationContext, depo.rota).also { it.isit() }
+            }
+            if (depo.aramaVar() && AdresArama.yerel == null) {
+                AdresArama.yerel = runCatching { YerelArama(depo.arama) }.getOrNull()
+            }
+        }
+    }
+
+    private fun yerelVeriyiKapat() {
+        val v = valhalla
+        valhalla = null
+        val y = AdresArama.yerel
+        AdresArama.yerel = null
+        // Süren bir rota hesabı bitsin diye aynı iş parçacıklarında kapat
+        isci.execute { v?.kapat(); y?.kapat() }
+    }
+
+    private fun veriPenceresi() {
+        VeriPenceresi(
+            this, depo, indirici, veriIscisi,
+            kurulumOncesi = {
+                yerelVeriyiKapat()
+                // Harita dosyası değişeceği için geçici olarak internet stiline geç
+                map?.setStyle(Style.Builder().fromUri(internetStili())) { rotaKatmanlariniKur(it) }
+            },
+            kurulumSonrasi = {
+                yerelVeriyiAc()
+                stiliYukle()
+            },
+        ).goster()
+    }
+
+    /** İlk açılışta veri yoksa bir kez sor; indirme bitmişse kurulumu başlat. */
+    private fun veriDurumunuKontrolEt() {
+        if (indirici.suruyor()) {
+            veriIscisi.execute {
+                val tamam = indirici.durum()?.tamam == true
+                if (tamam) runOnUiThread { if (!isFinishing) veriPenceresi() }
+            }
+            return
+        }
+        val ayar = getSharedPreferences("veri", MODE_PRIVATE)
+        if (!veriSorulduMu && depo.hicYok() && !ayar.getBoolean("soruldu", false)) {
+            veriSorulduMu = true
+            ayar.edit().putBoolean("soruldu", true).apply()
+            veriPenceresi()
+        }
+    }
 
     /** Rota çizgisi ve hedef işareti (konum okunun altında kalsın diye önce eklenir). */
     private fun rotaKatmanlariniKur(stil: Style) {
@@ -344,7 +426,10 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         arkaPlanda({ AdresArama.ara(q, yakin) }) { sonuc ->
             yukleniyor(false)
             sonuc.onSuccess { sonuclariGoster(it) }
-                .onFailure { hata("Arama yapılamadı. İnternet bağlantısını kontrol et.") }
+                .onFailure {
+                    hata(if (AdresArama.yerel != null) "Arama yapılamadı."
+                    else "Arama yapılamadı. İnternet bağlantısını kontrol et ya da haritayı telefona indir (⋮).")
+                }
         }
     }
 
@@ -603,7 +688,11 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     // ---------------------------------------------------------------- Yaşam döngüsü
 
     override fun onStart() { super.onStart(); b.mapView.onStart() }
-    override fun onResume() { super.onResume(); b.mapView.onResume() }
+    override fun onResume() {
+        super.onResume()
+        b.mapView.onResume()
+        if (mod != Mod.SURUS) veriDurumunuKontrolEt()
+    }
     override fun onPause() { b.mapView.onPause(); super.onPause() }
     override fun onStop() { b.mapView.onStop(); super.onStop() }
     override fun onLowMemory() { super.onLowMemory(); b.mapView.onLowMemory() }
@@ -615,6 +704,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         if (konumMotoruCalisiyor) gercekMotor?.removeLocationUpdates(konumDinleyici)
         seslendirici.kapat()
         isci.shutdownNow()
+        veriIscisi.shutdown()
         b.mapView.onDestroy()
         super.onDestroy()
     }
