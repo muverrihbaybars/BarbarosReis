@@ -6,6 +6,8 @@ on:
     paths-ignore:
       - 'ses-testi/**'
       - '.github/workflows/ses-testi.yml'
+      - 'harita-verisi/**'
+      - '.github/workflows/harita-verisi.yml'
   workflow_dispatch:
 
 permissions:
