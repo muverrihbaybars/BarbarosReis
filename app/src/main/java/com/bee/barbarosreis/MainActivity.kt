@@ -38,6 +38,7 @@ import com.bee.barbarosreis.databinding.ActivityMainBinding
 import com.bee.barbarosreis.nav.Komutlar
 import com.bee.barbarosreis.nav.Simulasyon
 import com.bee.barbarosreis.nav.Yonlendirici
+import com.bee.barbarosreis.nav.YolculukKaydi
 import com.bee.barbarosreis.rota.Nokta
 import com.bee.barbarosreis.rota.KarmaMotor
 import com.bee.barbarosreis.rota.ValhallaMotoru
@@ -137,6 +138,11 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     private var sonBildirim = ""
     private val yonlendirici = Yonlendirici(this)
     private lateinit var seslendirici: Seslendirici
+    // Yarım kalan yolculuk (uygulama arka planda kapatılırsa)
+    private lateinit var yolculukKaydi: YolculukKaydi
+    private var devamHedefi: Yer? = null
+    private var otoBasla = false
+    private var devamSoruldu = false
 
     // v0.8: hata bildirme, genel bakış, araç ekranı, yatay düzen
     private lateinit var hataBildirimi: HataBildirimi
@@ -208,6 +214,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             konumIsle(k)
         }
         override fun onFailure(exception: Exception) {
+            HataKaydi.yaz("GPS", "Konum alınamadı", exception)
             b.dogruluk.text = getString(R.string.gps_yok)
         }
     }
@@ -240,6 +247,8 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         indirici = Indirici(this, depo)
         trafikAyar = TrafikAyar(this)
         kayitlar = Kayitlar(this)
+        yolculukKaydi = YolculukKaydi(this)
+        HataKaydi.kur(this)
         yerelVeriyiAc()
 
         b.mapView.onCreate(savedInstanceState)
@@ -251,7 +260,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             m.uiSettings.setCompassMargins(0, 560, 32, 0)
             m.uiSettings.isAttributionEnabled = true
             m.uiSettings.isLogoEnabled = false
-            stiliYukle { konumIzniKontrol() }
+            stiliYukle { konumIzniKontrol(); devamiSor() }
             m.addOnCameraMoveStartedListener { neden ->
                 if (neden == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) {
                     takibiBirak()
@@ -312,7 +321,10 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         b.trafikDugmesi.setOnClickListener { trafikDugmesineBasildi() }
         b.trafikDugmesi.setOnLongClickListener { anahtarPenceresi(); true }
         trafikDugmesiniGuncelle()
-        if (SurusServisi.bitirIstegiMi(intent)) SurusServisi.durdur(this)
+        if (SurusServisi.bitirIstegiMi(intent)) {
+            SurusServisi.durdur(this)
+            yolculukKaydi.sil()
+        }
         b.sesDugmesi.setOnClickListener {
             seslendirici.sessiz = !seslendirici.sessiz
             sesDugmesiniYaz()
@@ -383,10 +395,14 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     private fun yerelVeriyiAc() {
         veriIscisi.execute {
             if (depo.rotaVar() && valhalla == null) {
-                valhalla = ValhallaMotoru(applicationContext, depo.rota).also { it.isit() }
+                valhalla = runCatching { ValhallaMotoru(applicationContext, depo.rota).also { it.isit() } }
+                    .onFailure { HataKaydi.yaz("VERI", "Telefon içi rota motoru açılamadı", it) }
+                    .getOrNull()
             }
             if (depo.aramaVar() && AdresArama.yerel == null) {
-                AdresArama.yerel = runCatching { YerelArama(depo.arama) }.getOrNull()
+                AdresArama.yerel = runCatching { YerelArama(depo.arama) }
+                    .onFailure { HataKaydi.yaz("VERI", "Telefon içi arama açılamadı", it) }
+                    .getOrNull()
             }
         }
     }
@@ -588,7 +604,9 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         b.hiz.text = kmh.toString()
         b.dogruluk.text = if (tahmin) getString(R.string.tunel_tahmini)
             else getString(R.string.dogruluk, k.accuracy.roundToInt())
+        if (mod == Mod.SERBEST && devamHedefi != null) devamEt()
         if (mod == Mod.SURUS) {
+            if (simulasyon == null) yolculukKaydi.dokun()
             yonlendirici.konumGeldi(k)
             if (!tahmin && iyi && yonlendirici.rotada) {
                 tabanIlerleme = yonlendirici.ilerlemeMetre
@@ -673,6 +691,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             yukleniyor(false)
             sonuc.onSuccess { sonuclariGoster(it) }
                 .onFailure {
+                    HataKaydi.yaz("ARAMA", "Arama başarısız", it)
                     hata(if (AdresArama.yerel != null) "Arama yapılamadı."
                     else "Arama yapılamadı. İnternet bağlantısını kontrol et ya da haritayı telefona indir (⋮).")
                 }
@@ -747,6 +766,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     private fun hedefSec(y: Yer) {
         val bas = simdikiNokta()
         if (bas == null) {
+            otoBasla = false
             hata("Konumun henüz bulunamadı. Biraz bekle, sonra tekrar dene.")
             return
         }
@@ -758,8 +778,15 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         val yon = if (k != null && k.hasBearing() && k.hasSpeed() && k.speed > 3f) k.bearing else null
         arkaPlanda({ motor.hesapla(bas, y.nokta, yon) }) { s ->
             yukleniyor(false)
-            s.onSuccess { r -> onizlemeGoster(r) }
-                .onFailure { hata("Rota hesaplanamadı: ${it.message ?: "bağlantı hatası"}") }
+            val oto = otoBasla
+            otoBasla = false
+            s.onSuccess { r ->
+                onizlemeGoster(r)
+                if (oto) surusuBaslat(deneme = false)
+            }.onFailure {
+                HataKaydi.yaz("ROTA", "Rota hesaplanamadı → ${y.baslik}", it)
+                hata("Rota hesaplanamadı: ${it.message ?: "bağlantı hatası"}")
+            }
         }
     }
 
@@ -838,7 +865,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         b.genelBakisDugmesi.text = getString(R.string.rotayi_gor)
         b.kaydetDugmesi.visibility = View.GONE
         aracEkrani(buyukEkran)
-        if (!deneme) hedef?.let { kayitlar.sonaEkle(it) }
+        if (!deneme) hedef?.let { kayitlar.sonaEkle(it); yolculukKaydi.kaydet(it) }
         bildirimIzniniSor()
         sonBildirim = ""
         SurusServisi.baslat(this, hedef?.baslik ?: "Barbaros Reis", "Yolculuk başladı")
@@ -881,6 +908,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
 
     private fun surusuBitir() {
         SurusServisi.durdur(this)
+        yolculukKaydi.sil()
         b.root.removeCallbacks(trafikYenileyici)
         b.root.removeCallbacks(tunelBekcisi)
         tahminde = false
@@ -1005,6 +1033,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
                 yonlendirici.baslat(r, ilk = false)
                 sonKonum?.let { yonlendirici.konumGeldi(it) }
             }.onFailure {
+                HataKaydi.yaz("ROTA", "Yeniden hesap başarısız", it)
                 b.manevraMetni.text = "Rota alınamadı, tekrar denenecek"
             }
         }
@@ -1075,6 +1104,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
                 }
                 s.onSuccess { trafigiUygula(r, it) }
                     .onFailure { e ->
+                        HataKaydi.yaz("TRAFIK", "Trafik sorgusu başarısız", e)
                         if (mod == Mod.ONIZLEME) onizlemeBilgisiniYaz()
                         if ((e.message ?: "").contains("403") && !trafikHatasiGosterildi) {
                             trafikHatasiGosterildi = true
@@ -1262,6 +1292,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         if (hataBildirimi.gonderilenler.isNotEmpty() || hataBildirimi.bekleyenSayisi > 0) {
             p.menu.add(0, 7, 6, "Bildirimlerim")
         }
+        p.menu.add(0, 8, 7, if (HataKaydi.bos) "Hata kaydı" else "Hata kaydı •")
         p.setOnMenuItemClickListener {
             when (it.itemId) {
                 1 -> veriPenceresi()
@@ -1274,6 +1305,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
                 }
                 6 -> bildirmeyeBasla()
                 7 -> bildirimlerim()
+                8 -> hataKaydiPenceresi()
             }
             true
         }
@@ -1596,6 +1628,68 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             .setPositiveButton("Tamam", null)
             .apply { if (liste.isEmpty()) setMessage("Henüz gönderilen yok. İnternet gelince gönderilecek.") }
             .show()
+    }
+
+    // ---------------------------------------------------------------- Hata kaydı
+
+    private fun hataKaydiPenceresi() {
+        val metin = HataKaydi.oku()
+        val yazi = TextView(this).apply {
+            text = if (metin.length > 12_000) "…\n" + metin.takeLast(12_000) else metin
+            textSize = 12f
+            setTextIsSelectable(true)
+            typeface = Typeface.MONOSPACE
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.yazi))
+            setPadding(dp(20), dp(8), dp(20), dp(8))
+        }
+        val kaydirici = android.widget.ScrollView(this).apply { addView(yazi) }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Hata kaydı")
+            .setView(kaydirici)
+            .setPositiveButton("Paylaş") { _, _ ->
+                val i = Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_SUBJECT, "Barbaros Reis hata kaydı")
+                    .putExtra(Intent.EXTRA_TEXT, metin.takeLast(90_000))
+                runCatching { startActivity(Intent.createChooser(i, "Hata kaydını paylaş")) }
+            }
+            .setNeutralButton("Temizle") { _, _ ->
+                HataKaydi.temizle()
+                Toast.makeText(this, "Hata kaydı temizlendi.", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Kapat", null)
+            .show()
+        // En yeni kayıtlar altta: sona kaydır
+        kaydirici.post { kaydirici.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    // ---------------------------------------------------------------- Yarım kalan yolculuk
+
+    /** Uygulama sürüş sırasında kapatıldıysa (HyperOS, bölünmüş ekran) devam etmeyi sorar. */
+    private fun devamiSor() {
+        if (devamSoruldu || mod != Mod.SERBEST) return
+        devamSoruldu = true
+        val y = yolculukKaydi.yarimKalan() ?: return
+        HataKaydi.yaz("YOLCULUK", "Yarım kalan yolculuk bulundu (uygulama sürüşte kapanmış)")
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Yolculuğa devam et?")
+            .setMessage("Uygulama sürüş sırasında kapandı.\nHedef: ${y.baslik}")
+            .setPositiveButton("Devam et") { _, _ ->
+                devamHedefi = y
+                if (sonKonum != null) devamEt()
+                else Toast.makeText(this, "Konum bekleniyor…", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Hayır") { _, _ -> yolculukKaydi.sil() }
+            .setCancelable(false)
+            .show()
+    }
+
+    /** Konum geldikten sonra kaydedilen hedefe yeni rota alıp sürüşü kendiliğinden başlatır. */
+    private fun devamEt() {
+        val y = devamHedefi ?: return
+        devamHedefi = null
+        if (mod != Mod.SERBEST) return
+        otoBasla = true
+        hedefSec(y)
     }
 
     // ---------------------------------------------------------------- Yardımcılar

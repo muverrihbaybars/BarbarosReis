@@ -99,7 +99,10 @@ class Seslendirici(context: Context, private val hazir: (Boolean) -> Unit) :
             id
         )
         // Konuşma başlamadıysa müzik kısık kalmasın
-        if (r == TextToSpeech.ERROR) bitti(id)
+        if (r == TextToSpeech.ERROR) {
+            com.bee.barbarosreis.HataKaydi.yaz("SES", "Konuşma başlamadı: $metin")
+            bitti(id)
+        }
     }
 
     fun kapat() {

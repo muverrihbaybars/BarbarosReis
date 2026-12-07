@@ -17,7 +17,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "0.8.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
+        versionName = "0.9.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
         // Redmi Note 13 Pro+ ve tabletler 64 bit ARM; APK küçük kalsın
         ndk { abiFilters += listOf("arm64-v8a") }
     }
@@ -73,4 +73,6 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+    // Yönlendirici denemeleri Android Location ve SystemClock kullanıyor
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }

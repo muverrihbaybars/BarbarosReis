@@ -81,7 +81,9 @@ class HataBildirimi(context: Context) {
      */
     @Synchronized
     fun gonder(n: Nokta, baslik: String, metin: String): Long? {
-        val id = runCatching { tekGonder(n, baslik, metin) }.getOrNull()
+        val id = runCatching { tekGonder(n, baslik, metin) }
+            .onFailure { com.bee.barbarosreis.HataKaydi.yaz("OSM", "Harita bildirimi gönderilemedi", it) }
+            .getOrNull()
         if (id == null) {
             val a = bekleyenler()
             a.put(JSONObject().put("lat", n.lat).put("lon", n.lon)
