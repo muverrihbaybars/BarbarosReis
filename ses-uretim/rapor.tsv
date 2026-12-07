@@ -1,0 +1,495 @@
+0	10 metre sonra	0.000	1.12	1	10 metre sonra	
+1	20 metre sonra	0.000	1.19	1	20 metre sonra	
+2	30 metre sonra	0.000	1.17	1	30 metre sonra	
+3	40 metre sonra	0.000	1.15	1	40 metre sonra	
+4	50 metre sonra	0.000	1.29	1	50 metre sonra	
+5	60 metre sonra	0.000	1.38	1	60 metre sonra	
+6	70 metre sonra	0.000	1.38	1	70 metre sonra	
+7	80 metre sonra	0.000	1.38	1	80 metre sonra	
+8	90 metre sonra	0.000	1.35	1	90 metre sonra...	
+9	100 metre sonra	0.000	1.19	1	100 metre sonra	
+10	150 metre sonra	0.000	1.57	1	150 metre sonra	
+11	200 metre sonra	0.000	1.52	1	200 metre sonra	
+12	250 metre sonra	0.000	1.70	1	250 metre sonra	
+13	300 metre sonra	0.000	1.53	1	300 metre sonra	
+14	350 metre sonra	0.000	1.77	1	350 metre sonra	
+15	400 metre sonra	0.000	1.42	1	400 metre sonra	
+16	450 metre sonra	0.000	1.76	1	450 metre sonra	
+17	500 metre sonra	0.000	1.44	1	500 metre sonra	
+18	550 metre sonra	0.000	1.81	1	550 metre sonra	
+19	600 metre sonra	0.000	1.53	1	600 metre sonra	
+20	650 metre sonra	0.000	1.87	1	650 metre sonra	
+21	700 metre sonra	0.000	1.42	1	700 metre sonra	
+22	750 metre sonra	0.000	1.78	1	750 metre sonra	
+23	800 metre sonra	0.000	1.52	1	800 metre sonra...	
+24	850 metre sonra	0.000	1.85	1	850 metre sonra	
+25	900 metre sonra	0.000	1.60	1	900 metre sonra	
+26	950 metre sonra	0.000	1.77	1	950 metre sonra	
+27	1 kilometre sonra	0.000	1.37	1	bir kilometre sonra	
+28	1 buçuk kilometre sonra	0.000	1.64	1	bir buçuk kilometre sonra	
+29	2 kilometre sonra	0.000	1.45	1	2 kilometre sonra	
+30	2 buçuk kilometre sonra	0.000	1.77	1	iki buçuk kilometre sonra	
+31	3 kilometre sonra	0.000	1.44	1	3 kilometre sonra	
+32	3 buçuk kilometre sonra	0.000	1.67	1	Üç buçuk kilometre sonra	
+33	4 kilometre sonra	0.000	1.45	1	4 kilometre sonra	
+34	4 buçuk kilometre sonra	0.000	1.68	2	Dört buçuk kilometre sonra	
+35	5 kilometre sonra	0.000	1.35	1	5 kilometre sonra	
+36	5 buçuk kilometre sonra	0.000	1.72	1	Beş buçuk kilometre sonra	
+37	6 kilometre sonra	0.000	1.45	1	6 kilometre sonra	
+38	6 buçuk kilometre sonra	0.174	1.85	2	6.5 kilometre sonra	ŞÜPHELİ
+39	7 kilometre sonra	0.000	1.37	1	7 kilometre sonra	
+40	7 buçuk kilometre sonra	0.000	1.60	3	Yedi buçuk kilometre sonra...	
+41	8 kilometre sonra	0.000	1.55	1	8 kilometre sonra	
+42	8 buçuk kilometre sonra	0.458	1.85	1	8.5 km sonra	ŞÜPHELİ
+43	9 kilometre sonra	0.000	1.45	1	9 kilometre sonra	
+44	9 buçuk kilometre sonra	0.167	1.76	3	9.5 kilometre sonra	ŞÜPHELİ
+45	3 kilometre boyunca yolu takip edin.	0.000	2.31	1	Üç kilometre boyunca yolu takip edin.	
+46	3 buçuk kilometre boyunca yolu takip edin.	0.306	2.96	1	3,5 km boyunca yolu takip edin.	ŞÜPHELİ
+47	4 kilometre boyunca yolu takip edin.	0.000	2.40	1	Dört kilometre boyunca yolu takip edin.	
+48	4 buçuk kilometre boyunca yolu takip edin.	0.000	2.59	3	Dört buçuk kilometre boyunca yolu takip edin.	
+49	5 kilometre boyunca yolu takip edin.	0.000	2.35	1	5 kilometre boyunca yolu takip edin.	
+50	5 buçuk kilometre boyunca yolu takip edin.	0.000	2.82	1	Beş buçuk kilometre boyunca yolu takip edin.	
+51	6 kilometre boyunca yolu takip edin.	0.000	2.40	1	6 kilometre boyunca yolu takip edin.	
+52	6 buçuk kilometre boyunca yolu takip edin.	0.289	2.81	1	6.5 km boyunca yolu takip edin.	ŞÜPHELİ
+53	7 kilometre boyunca yolu takip edin.	0.000	2.32	1	7 kilometre boyunca yolu takip edin.	
+54	7 buçuk kilometre boyunca yolu takip edin.	0.000	2.57	1	Yedi buçuk kilometre boyunca yolu takip edin.	
+55	8 kilometre boyunca yolu takip edin.	0.000	2.57	1	8 kilometre boyunca yolu takip edin.	
+56	8 buçuk kilometre boyunca yolu takip edin.	0.103	2.65	2	8,5 kilometre boyunca yolu takip edin.	ŞÜPHELİ
+57	9 kilometre boyunca yolu takip edin.	0.000	2.33	1	9 kilometre boyunca yolu takip edin.	
+58	9 buçuk kilometre boyunca yolu takip edin.	0.103	2.83	4	9,5 kilometre boyunca yolu takip edin.	ŞÜPHELİ
+59	10 kilometre boyunca yolu takip edin.	0.000	2.29	1	10 kilometre boyunca yolu takip edin.	
+60	11 kilometre boyunca yolu takip edin.	0.000	2.29	1	11 kilometre boyunca yolu takip edin.	
+61	12 kilometre boyunca yolu takip edin.	0.000	2.71	1	12 kilometre boyunca yolu takip edin.	
+62	13 kilometre boyunca yolu takip edin.	0.000	2.48	1	13 kilometre boyunca yolu takip edin.	
+63	14 kilometre boyunca yolu takip edin.	0.000	2.49	1	14 kilometre boyunca yolu takip edin.	
+64	15 kilometre boyunca yolu takip edin.	0.000	2.33	1	15 kilometre boyunca yolu takip edin.	
+65	16 kilometre boyunca yolu takip edin.	0.000	2.32	1	16 kilometre boyunca yolu takip edin.	
+66	17 kilometre boyunca yolu takip edin.	0.000	2.49	1	17 kilometre boyunca yolu takip edin.	
+67	18 kilometre boyunca yolu takip edin.	0.000	2.65	1	18 kilometre boyunca yolu takip edin.	
+68	19 kilometre boyunca yolu takip edin.	0.000	2.40	1	19 kilometre boyunca yolu takip edin.	
+69	20 kilometre boyunca yolu takip edin.	0.206	2.32	1	20 km boyunca yolu takip edin.	ŞÜPHELİ
+70	21 kilometre boyunca yolu takip edin.	0.000	2.55	4	21 kilometre boyunca yolu takip edin.	
+71	22 kilometre boyunca yolu takip edin.	0.000	2.65	3	22 kilometre boyunca yolu takip edin.	
+72	23 kilometre boyunca yolu takip edin.	0.000	2.55	3	23 kilometre boyunca yolu takip edin.	
+73	24 kilometre boyunca yolu takip edin.	0.000	2.84	1	24 kilometre boyunca yolu takip edin.	
+74	25 kilometre boyunca yolu takip edin.	0.189	2.72	1	25 km boyunca yolu takip edin.	ŞÜPHELİ
+75	26 kilometre boyunca yolu takip edin.	0.000	2.80	1	26 kilometre boyunca yolu takip edin.	
+76	27 kilometre boyunca yolu takip edin.	0.000	2.63	4	27 kilometre boyunca yolu takip edin.	
+77	28 kilometre boyunca yolu takip edin.	0.179	2.82	1	28 km boyunca yolu takip edin.	ŞÜPHELİ
+78	29 kilometre boyunca yolu takip edin.	0.000	2.62	4	29 kilometre boyunca yolu takip edin.	
+79	30 kilometre boyunca yolu takip edin.	0.212	2.33	1	30 km boyunca yolu takip edin.	ŞÜPHELİ
+80	31 kilometre boyunca yolu takip edin.	0.000	2.49	1	31 kilometre boyunca yolu takip edin.	
+81	32 kilometre boyunca yolu takip edin.	0.000	2.54	2	32 kilometre boyunca yolu takip edin.	
+82	33 kilometre boyunca yolu takip edin.	0.000	2.81	3	33 kilometre boyunca yolu takip edin.	
+83	34 kilometre boyunca yolu takip edin.	0.000	2.53	1	34 kilometre boyunca yolu takip edin.	
+84	35 kilometre boyunca yolu takip edin.	0.000	2.61	1	35 kilometre boyunca yolu takip edin.	
+85	36 kilometre boyunca yolu takip edin.	0.000	2.49	1	36 kilometre boyunca yolu takip edin.	
+86	37 kilometre boyunca yolu takip edin.	0.000	2.88	2	37 kilometre boyunca yolu takip edin.	
+87	38 kilometre boyunca yolu takip edin.	0.000	2.73	2	38 kilometre boyunca yolu takip edin.	
+88	39 kilometre boyunca yolu takip edin.	0.000	2.58	1	39 kilometre boyunca yolu takip edin.	
+89	40 kilometre boyunca yolu takip edin.	0.000	2.25	1	40 kilometre boyunca yolu takip edin.	
+90	41 kilometre boyunca yolu takip edin.	0.000	2.57	1	41 kilometre boyunca yolu takip edin.	
+91	42 kilometre boyunca yolu takip edin.	0.000	3.12	1	42 kilometre boyunca yolu takip edin.	
+92	43 kilometre boyunca yolu takip edin.	0.000	2.65	2	43 kilometre boyunca yolu takip edin.	
+93	44 kilometre boyunca yolu takip edin.	0.189	2.60	1	44 km boyunca yolu takip edin.	ŞÜPHELİ
+94	45 kilometre boyunca yolu takip edin.	0.000	2.81	1	45 kilometre boyunca yolu takip edin.	
+95	46 kilometre boyunca yolu takip edin.	0.000	2.57	2	46 kilometre boyunca yolu takip edin.	
+96	47 kilometre boyunca yolu takip edin.	0.000	2.57	1	47 kilometre boyunca yolu takip edin.	
+97	48 kilometre boyunca yolu takip edin.	0.000	2.65	2	48 kilometre boyunca yolu takip edin.	
+98	49 kilometre boyunca yolu takip edin.	0.000	2.96	1	49 kilometre boyunca yolu takip edin.	
+99	50 kilometre boyunca yolu takip edin.	0.212	2.33	1	50 km boyunca yolu takip edin.	ŞÜPHELİ
+100	51 kilometre boyunca yolu takip edin.	0.194	2.47	1	51 km boyunca yolu takip edin.	ŞÜPHELİ
+101	52 kilometre boyunca yolu takip edin.	0.000	2.62	1	52 kilometre boyunca yolu takip edin.	
+102	53 kilometre boyunca yolu takip edin.	0.000	2.85	1	53 kilometre boyunca yolu takip edin.	
+103	54 kilometre boyunca yolu takip edin.	0.000	2.94	2	54 kilometre boyunca yolu takip edin.	
+104	55 kilometre boyunca yolu takip edin.	0.000	2.57	1	55 kilometre boyunca yolu takip edin.	
+105	56 kilometre boyunca yolu takip edin.	0.000	2.70	1	56 kilometre boyunca yolu takip edin.	
+106	57 kilometre boyunca yolu takip edin.	0.000	2.64	1	57 kilometre boyunca yolu takip edin.	
+107	58 kilometre boyunca yolu takip edin.	0.184	2.86	1	58 km boyunca yolu takip edin.	ŞÜPHELİ
+108	59 kilometre boyunca yolu takip edin.	0.000	2.73	1	59 kilometre boyunca yolu takip edin.	
+109	60 kilometre boyunca yolu takip edin.	0.000	2.46	1	60 kilometre boyunca yolu takip edin.	
+110	65 kilometre boyunca yolu takip edin.	0.000	2.81	3	65 kilometre boyunca yolu takip edin.	
+111	70 kilometre boyunca yolu takip edin.	0.000	2.41	4	70 kilometre boyunca yolu takip edin.	
+112	75 kilometre boyunca yolu takip edin.	0.184	2.65	1	75 km boyunca yolu takip edin.	ŞÜPHELİ
+113	80 kilometre boyunca yolu takip edin.	0.000	2.66	1	80 kilometre boyunca yolu takip edin.	
+114	85 kilometre boyunca yolu takip edin.	0.000	2.85	2	85 kilometre boyunca yolu takip edin.	
+115	90 kilometre boyunca yolu takip edin.	0.000	2.48	1	90 kilometre boyunca yolu takip edin.	
+116	95 kilometre boyunca yolu takip edin.	0.000	2.64	1	95 kilometre boyunca yolu takip edin.	
+117	100 kilometre boyunca yolu takip edin.	0.000	2.24	1	100 kilometre boyunca yolu takip edin.	
+118	110 kilometre boyunca yolu takip edin.	0.000	2.47	2	110 kilometre boyunca yolu takip edin.	
+119	120 kilometre boyunca yolu takip edin.	0.189	2.57	1	120 km boyunca yolu takip edin.	ŞÜPHELİ
+120	130 kilometre boyunca yolu takip edin.	0.194	2.64	1	130 km boyunca yolu takip edin.	ŞÜPHELİ
+121	140 kilometre boyunca yolu takip edin.	0.194	2.57	1	140 km boyunca yolu takip edin.	ŞÜPHELİ
+122	150 kilometre boyunca yolu takip edin.	0.194	2.66	1	150 km boyunca yolu takip edin.	ŞÜPHELİ
+123	160 kilometre boyunca yolu takip edin.	0.184	2.64	1	160 km boyunca yolu takip edin.	ŞÜPHELİ
+124	170 kilometre boyunca yolu takip edin.	0.184	3.11	1	170 km boyunca yolu takip edin.	ŞÜPHELİ
+125	180 kilometre boyunca yolu takip edin.	0.184	2.72	1	180 km boyunca yolu takip edin.	ŞÜPHELİ
+126	190 kilometre boyunca yolu takip edin.	0.184	2.65	1	190 km boyunca yolu takip edin.	ŞÜPHELİ
+127	200 kilometre boyunca yolu takip edin.	0.000	2.49	3	200 kilometre boyunca yolu takip edin.	
+128	210 kilometre boyunca yolu takip edin.	0.027	2.83	3	Kiki 110 kilometre boyunca yolu takip edin.	
+129	220 kilometre boyunca yolu takip edin.	0.200	3.08	1	Kiki 120 km boyunca yolu takip edin.	ŞÜPHELİ
+130	230 kilometre boyunca yolu takip edin.	0.179	3.04	1	230 km boyunca yolu takip edin.	ŞÜPHELİ
+131	240 kilometre boyunca yolu takip edin.	0.179	2.72	1	240 km boyunca yolu takip edin.	ŞÜPHELİ
+132	250 kilometre boyunca yolu takip edin.	0.179	3.11	1	250 km boyunca yolu takip edin.	ŞÜPHELİ
+133	260 kilometre boyunca yolu takip edin.	0.000	3.30	2	iki yüz altmış kilometre boyunca yolu takip edin.	
+134	270 kilometre boyunca yolu takip edin.	0.171	2.95	2	270 km boyunca yolu takip edin.	ŞÜPHELİ
+135	280 kilometre boyunca yolu takip edin.	0.171	3.05	2	280 km boyunca yolu takip edin.	ŞÜPHELİ
+136	290 kilometre boyunca yolu takip edin.	0.171	3.02	1	290 km boyunca yolu takip edin.	ŞÜPHELİ
+137	300 kilometre boyunca yolu takip edin.	0.000	2.45	3	300 kilometre boyunca yolu takip edin.	
+138	310 kilometre boyunca yolu takip edin.	0.194	2.65	2	310 km boyunca yolu takip edin.	ŞÜPHELİ
+139	320 kilometre boyunca yolu takip edin.	0.179	2.99	1	320 km boyunca yolu takip edin.	ŞÜPHELİ
+140	330 kilometre boyunca yolu takip edin.	0.184	2.72	1	330 km boyunca yolu takip edin.	ŞÜPHELİ
+141	340 kilometre boyunca yolu takip edin.	0.184	3.13	1	340 km boyunca yolu takip edin.	ŞÜPHELİ
+142	350 kilometre boyunca yolu takip edin.	0.184	2.89	1	350 km boyunca yolu takip edin.	ŞÜPHELİ
+143	360 kilometre boyunca yolu takip edin.	0.175	3.21	1	360 km boyunca yolu takip edin.	ŞÜPHELİ
+144	370 kilometre boyunca yolu takip edin.	0.175	2.94	1	370 km boyunca yolu takip edin.	ŞÜPHELİ
+145	380 kilometre boyunca yolu takip edin.	0.175	2.88	1	380 km boyunca yolu takip edin.	ŞÜPHELİ
+146	390 kilometre boyunca yolu takip edin.	0.175	3.12	1	390 km boyunca yolu takip edin.	ŞÜPHELİ
+147	400 kilometre boyunca yolu takip edin.	0.000	2.58	1	400 kilometre boyunca yolu takip edin.	
+148	410 kilometre boyunca yolu takip edin.	0.184	2.83	1	410 km boyunca yolu takip edin.	ŞÜPHELİ
+149	420 kilometre boyunca yolu takip edin.	0.171	3.03	1	420 km boyunca yolu takip edin.	ŞÜPHELİ
+150	430 kilometre boyunca yolu takip edin.	0.175	3.12	1	430 km boyunca yolu takip edin.	ŞÜPHELİ
+151	440 kilometre boyunca yolu takip edin.	0.175	2.82	1	440 km boyunca yolu takip edin.	ŞÜPHELİ
+152	450 kilometre boyunca yolu takip edin.	0.000	2.81	3	450 kilometre boyunca yolu takip edin.	
+153	460 kilometre boyunca yolu takip edin.	0.167	3.01	1	460 km boyunca yolu takip edin.	ŞÜPHELİ
+154	470 kilometre boyunca yolu takip edin.	0.167	3.22	1	470 km boyunca yolu takip edin.	ŞÜPHELİ
+155	480 kilometre boyunca yolu takip edin.	0.167	2.93	1	480 km boyunca yolu takip edin.	ŞÜPHELİ
+156	490 kilometre boyunca yolu takip edin.	0.167	3.03	1	490 km boyunca yolu takip edin.	ŞÜPHELİ
+157	500 kilometre boyunca yolu takip edin.	0.000	2.48	3	500 kilometre boyunca yolu takip edin.	
+158	Hedefiniz sağda.	0.000	1.13	1	Hedefiniz sağda.	
+159	Hedefiniz solda.	0.000	1.08	1	Hedefiniz solda.	
+160	Hedefinize ulaştınız.	0.000	1.47	1	hedefinize ulaştınız.	
+161	hedefinize ulaşacaksınız.	0.000	1.70	1	hedefinize ulaşacaksınız.	
+162	Dönel kavşağa girin.	0.000	1.40	2	Dönel kavşağa girin.	
+163	Yol ayrımında sağdan devam edin.	0.000	1.99	1	Yol ayrımında sağdan devam edin.	
+164	Yol ayrımında soldan devam edin.	0.000	2.01	1	Yol ayrımında soldan devam edin.	
+165	Ana yola katılın.	0.000	1.05	1	ana yola katılın.	
+166	Sağdaki bağlantı yoluna girin.	0.000	1.95	1	sağdaki bağlantı yoluna girin.	
+167	Soldaki bağlantı yoluna girin.	0.000	1.79	1	Soldaki bağlantı yoluna girin.	
+168	Bağlantı yoluna girin.	0.000	1.43	1	Bağlantı yoluna girin.	
+169	Soldaki çıkıştan ayrılın.	0.000	1.69	1	soldaki çıkıştan ayrılın	
+170	Sağdaki çıkıştan ayrılın.	0.000	1.69	1	Sağdaki çıkıştan ayrılın.	
+171	Çıkıştan ayrılın.	0.000	1.22	1	Çıkıştan ayrılın.	
+172	Yolun sonunda sağa dönün.	0.000	1.75	1	Yolun sonunda sağa dönün.	
+173	Yolun sonunda sola dönün.	0.000	1.68	1	Yolun sonunda sola dönün.	
+174	U dönüşü yapın.	0.083	0.97	3	O dönüşü yapın.	ŞÜPHELİ
+175	Hafif sağdan devam edin.	0.000	1.60	1	Hafif sağdan devam edin.	
+176	Hafif soldan devam edin.	0.000	1.54	1	Hafif soldan devam edin.	
+177	Sağa dönün.	0.000	0.82	1	Sağa dönün.	
+178	Sola dönün.	0.000	0.79	1	Sola dönün.	
+179	Hafif sağa dönün.	0.000	1.13	1	Hafif Sağa Dönün	
+180	Hafif sola dönün.	0.000	1.13	1	Hafif sola dönün.	
+181	Keskin sağa dönün.	0.000	1.18	2	Keskin sağa dönün.	
+182	Keskin sola dönün.	0.000	1.32	1	Keskin sola dönün.	
+183	Dönel kavşaktan birinci çıkışı alın.	0.000	2.33	1	Dönel kavşaktan birinci çıkışı alın.	
+184	Dönel kavşaktan ikinci çıkışı alın.	0.000	2.30	1	Dönel kavşaktan ikinci çıkışı alın.	
+185	Dönel kavşaktan üçüncü çıkışı alın.	0.000	2.41	1	Dönel kavşaktan üçüncü çıkışı alın.	
+186	Dönel kavşaktan dördüncü çıkışı alın.	0.000	2.41	1	Dönel kavşaktan dördüncü çıkışı alın.	
+187	Dönel kavşaktan beşinci çıkışı alın.	0.032	2.32	1	Döner kavşaktan beşinci çıkışı alın.	
+188	Dönel kavşaktan altıncı çıkışı alın.	0.097	2.42	3	Dönel kavşaktan 6. çıkışı alın.	ŞÜPHELİ
+189	Dönel kavşaktan yedinci çıkışı alın.	0.032	2.26	1	Döner kavşaktan yedinci çıkışı alın.	
+190	Dönel kavşaktan sekizinci çıkışı alın.	0.000	2.57	3	Dönel kavşaktan sekizinci çıkışı alın.	
+191	Dönel kavşaktan dokuzuncu çıkışı alın.	0.000	2.41	1	Dönel kavşaktan dokuzuncu çıkışı alın.	
+192	Hemen ardından	0.000	1.05	1	Hemen ardından	
+193	Sol şeridi kullanın.	0.000	1.30	1	Sol şeridi kullanın.	
+194	Sağ şeridi kullanın.	0.000	1.36	1	sağ şeridi kullanın	
+195	Orta şeridi kullanın.	0.000	1.31	1	Orta şeridi kullanın.	
+196	Soldaki iki şeridi kullanın.	0.000	1.77	1	soldaki iki şeridi kullanın.	
+197	Sağdaki iki şeridi kullanın.	0.000	1.70	1	Sağdaki iki şeridi kullanın.	
+198	Soldaki üç şeridi kullanın.	0.000	1.81	1	Soldaki 3 şeridi kullanın.	
+199	Sağdaki üç şeridi kullanın.	0.000	1.85	1	Sağdaki 3 şeridi kullanın.	
+200	Soldaki dört şeridi kullanın.	0.000	1.85	1	Soldaki 4 şeridi kullanın.	
+201	Sağdaki dört şeridi kullanın.	0.000	1.77	1	Sağdaki 4 şeridi kullanın.	
+202	GPS sinyali zayıf.	0.067	1.60	3	GPS'e sinyali zayıf.	
+203	Rota yeniden hesaplanıyor.	0.000	1.70	1	Rota yeniden hesaplanıyor.	
+204	Yolculuk başlıyor.	0.000	1.31	1	Yolculuk başlıyor.	
+205	Hız sınırı 5.	0.000	1.13	1	Hız sınırı 5	
+206	Hız sınırı 10.	0.000	1.05	1	Hız sınırı 10	
+207	Hız sınırı 15.	0.000	1.40	1	Hız sınırı 15	
+208	Hız sınırı 20.	0.000	1.12	1	Hız sınırı 20	
+209	Hız sınırı 25.	0.000	1.48	1	Hız sınırı 25	
+210	Hız sınırı 30.	0.000	1.15	1	Hız sınırı 30	
+211	Hız sınırı 35.	0.000	1.37	1	Hız sınırı 35	
+212	Hız sınırı 40.	0.000	1.05	1	Hız sınırı 40	
+213	Hız sınırı 45.	0.000	1.38	2	Hız sınırı 45	
+214	Hız sınırı 50.	0.000	1.05	1	Hız sınırı 50	
+215	Hız sınırı 55.	0.000	1.33	1	Hız sınırı 55	
+216	Hız sınırı 60.	0.000	1.28	1	Hız sınırı altmış.	
+217	Hız sınırı 65.	0.000	1.54	1	Hız sınırı 65	
+218	Hız sınırı 70.	0.000	1.20	1	Hız sınırı 70	
+219	Hız sınırı 75.	0.000	1.56	1	Hız sınırı 75	
+220	Hız sınırı 80.	0.000	1.21	1	Hız sınırı 80	
+221	Hız sınırı 85.	0.000	1.61	1	Hız sınırı 85	
+222	Hız sınırı 90.	0.000	1.23	1	Hız sınırı 90	
+223	Hız sınırı 95.	0.000	1.54	1	Hız sınırı 95	
+224	Hız sınırı 100.	0.000	1.06	1	Hız sınırı yüz.	
+225	Hız sınırı 105.	0.000	1.29	2	Hız sınırı 105	
+226	Hız sınırı 110.	0.000	1.54	1	Hız sınırı 110	
+227	Hız sınırı 115.	0.000	1.70	1	Hız sınırı 115	
+228	Hız sınırı 120.	0.000	1.64	1	Hız sınırı 120	
+229	Hız sınırı 125.	0.000	1.70	1	Hız sınırı 125.	
+230	Hız sınırı 130.	0.000	1.60	1	Hız sınırı 130	
+231	Hız sınırı 135.	0.000	2.40	2	Hız sınırı 135	
+232	Hız sınırı 140.	0.000	1.60	1	Hız sınırı 140.	
+233	Hız sınırı 145.	0.000	1.78	1	Hız sınırı 145	
+234	Hız sınırı 150.	0.000	1.59	1	Hız sınırı 150.	
+235	Varış yaklaşık 1 dakika.	0.000	1.67	1	Varış yaklaşık bir dakika.	
+236	Varış yaklaşık 2 dakika.	0.000	1.81	1	Varış yaklaşık 2 dakika	
+237	Varış yaklaşık 3 dakika.	0.000	2.23	1	Varış yaklaşık 3 dakika	
+238	Varış yaklaşık 4 dakika.	0.000	1.87	1	Varış yaklaşık 4 dakika.	
+239	Varış yaklaşık 5 dakika.	0.000	1.65	1	Varış yaklaşık 5 dakika.	
+240	Varış yaklaşık 6 dakika.	0.000	1.97	1	Varış yaklaşık 6 dakika	
+241	Varış yaklaşık 7 dakika.	0.000	1.99	1	Varış yaklaşık 7 dakika.	
+242	Varış yaklaşık 8 dakika.	0.000	1.76	1	Varış yaklaşık 8 dakika	
+243	Varış yaklaşık 9 dakika.	0.000	1.93	1	Varış yaklaşık 9 dakika	
+244	Varış yaklaşık 10 dakika.	0.000	1.95	1	Varış yaklaşık 10 dakika.	
+245	Varış yaklaşık 11 dakika.	0.000	2.25	1	Varış yaklaşık 11 dakika.	
+246	Varış yaklaşık 12 dakika.	0.000	2.23	4	Varış yaklaşık 12 dakika.	
+247	Varış yaklaşık 13 dakika.	0.000	1.95	1	Varış yaklaşık 13 dakika.	
+248	Varış yaklaşık 14 dakika.	0.000	2.08	1	Varış yaklaşık 14 dakika.	
+249	Varış yaklaşık 15 dakika.	0.000	2.16	1	Varış yaklaşık 15 dakika.	
+250	Varış yaklaşık 16 dakika.	0.000	2.32	1	Varış yaklaşık 16 dakika	
+251	Varış yaklaşık 17 dakika.	0.000	1.98	1	Varış yaklaşık 17 dakika.	
+252	Varış yaklaşık 18 dakika.	0.000	2.24	1	Varış yaklaşık 18 dakika.	
+253	Varış yaklaşık 19 dakika.	0.000	2.19	1	Varış yaklaşık 19 dakika.	
+254	Varış yaklaşık 20 dakika.	0.000	1.80	1	Varış yaklaşık 20 dakika.	
+255	Varış yaklaşık 21 dakika.	0.000	2.06	1	Varış yaklaşık 21 dakika.	
+256	Varış yaklaşık 22 dakika.	0.000	2.30	1	Varış yaklaşık 22 dakika	
+257	Varış yaklaşık 23 dakika.	0.000	2.16	1	Varış yaklaşık 23 dakika.	
+258	Varış yaklaşık 24 dakika.	0.000	2.17	1	Varış yaklaşık 24 dakika.	
+259	Varış yaklaşık 25 dakika.	0.000	2.27	1	Varış yaklaşık 25 dakika.	
+260	Varış yaklaşık 26 dakika.	0.000	2.01	1	Varış yaklaşık 26 dakika.	
+261	Varış yaklaşık 27 dakika.	0.000	2.08	1	Varış yaklaşık 27 dakika.	
+262	Varış yaklaşık 28 dakika.	0.000	2.24	1	Varış yaklaşık 28 dakika.	
+263	Varış yaklaşık 29 dakika.	0.000	2.10	1	Varış yaklaşık 29 dakika.	
+264	Varış yaklaşık 30 dakika.	0.000	1.95	1	Varış yaklaşık 30 dakika.	
+265	Varış yaklaşık 31 dakika.	0.000	2.01	1	Varış yaklaşık 31 dakika.	
+266	Varış yaklaşık 32 dakika.	0.038	2.44	1	Barış yaklaşık otuz iki dakika.	
+267	Varış yaklaşık 33 dakika.	0.000	2.01	1	Varış yaklaşık 33 dakika	
+268	Varış yaklaşık 34 dakika.	0.037	2.29	1	Barış yaklaşık 34 dakika	
+269	Varış yaklaşık 35 dakika.	0.000	2.15	2	Varış yaklaşık 35 dakika	
+270	Varış yaklaşık 36 dakika.	0.000	2.49	1	Varış yaklaşık 36 dakika.	
+271	Varış yaklaşık 37 dakika.	0.000	2.51	1	Varış yaklaşık 37 dakika.	
+272	Varış yaklaşık 38 dakika.	0.000	2.32	1	Varış yaklaşık otuz sekiz dakika.	
+273	Varış yaklaşık 39 dakika.	0.000	2.24	1	Varış yaklaşık 39 dakika.	
+274	Varış yaklaşık 40 dakika.	0.000	1.86	3	Varış yaklaşık 40 dakika.	
+275	Varış yaklaşık 41 dakika.	0.000	1.89	1	Varış yaklaşık 41 dakika.	
+276	Varış yaklaşık 42 dakika.	0.038	1.99	1	Barış yaklaşık 42 dakika.	
+277	Varış yaklaşık 43 dakika.	0.000	2.13	1	Varış yaklaşık 43 dakika.	
+278	Varış yaklaşık 44 dakika.	0.000	2.15	1	Varış yaklaşık 44 dakika.	
+279	Varış yaklaşık 45 dakika.	0.000	1.93	1	Varış yaklaşık 45 dakika.	
+280	Varış yaklaşık 46 dakika.	0.000	2.17	1	Varış yaklaşık 46 dakika	
+281	Varış yaklaşık 47 dakika.	0.000	2.07	1	Varış yaklaşık 47 dakika.	
+282	Varış yaklaşık 48 dakika.	0.000	2.17	2	Varış yaklaşık 48 dakika	
+283	Varış yaklaşık 49 dakika.	0.000	2.41	1	Varış yaklaşık 49 dakika	
+284	Varış yaklaşık 50 dakika.	0.000	1.93	1	Varış yaklaşık 50 dakika	
+285	Varış yaklaşık 51 dakika.	0.000	2.08	1	Varış yaklaşık 51 dakika	
+286	Varış yaklaşık 52 dakika.	0.000	2.28	1	Varış yaklaşık 52 dakika.	
+287	Varış yaklaşık 53 dakika.	0.000	2.24	1	Varış yaklaşık 53 dakika	
+288	Varış yaklaşık 54 dakika.	0.000	2.09	1	Varış yaklaşık 54 dakika.	
+289	Varış yaklaşık 55 dakika.	0.000	2.24	1	Varış yaklaşık 55 dakika.	
+290	Varış yaklaşık 56 dakika.	0.000	2.16	1	Varış yaklaşık 56 dakika.	
+291	Varış yaklaşık 57 dakika.	0.000	2.11	1	Varış yaklaşık 57 dakika.	
+292	Varış yaklaşık 58 dakika.	0.000	2.16	1	Varış yaklaşık 58 dakika.	
+293	Varış yaklaşık 59 dakika.	0.000	2.95	1	Varış yaklaşık 59 dakika	
+294	Varış yaklaşık 1 saat.	0.000	1.60	1	Varış yaklaşık bir saat.	
+295	Varış yaklaşık 1 saat 5 dakika.	0.000	2.48	1	Varış yaklaşık 1 saat 5 dakika.	
+296	Varış yaklaşık 1 saat 10 dakika.	0.000	2.17	1	Varış yaklaşık 1 saat 10 dakika.	
+297	Varış yaklaşık 1 saat 15 dakika.	0.000	2.63	1	Varış yaklaşık 1 saat 15 dakika.	
+298	Varış yaklaşık 1 saat 20 dakika.	0.000	2.53	1	Varış yaklaşık 1 saat 20 dakika.	
+299	Varış yaklaşık 1 saat 25 dakika.	0.000	2.80	1	Varış yaklaşık 1 saat 25 dakika.	
+300	Varış yaklaşık 1 saat 30 dakika.	0.000	2.46	1	Varış yaklaşık 1 saat 30 dakika.	
+301	Varış yaklaşık 1 saat 35 dakika.	0.000	2.95	1	Varış yaklaşık 1 saat 35 dakika	
+302	Varış yaklaşık 1 saat 40 dakika.	0.000	2.41	1	Varış yaklaşık 1 saat 40 dakika.	
+303	Varış yaklaşık 1 saat 45 dakika.	0.000	2.65	1	Varış yaklaşık 1 saat 45 dakika.	
+304	Varış yaklaşık 1 saat 50 dakika.	0.000	2.33	1	Varış yaklaşık 1 saat 50 dakika.	
+305	Varış yaklaşık 1 saat 55 dakika.	0.000	2.61	1	Varış yaklaşık 1 saat 55 dakika.	
+306	Varış yaklaşık 2 saat.	0.000	1.60	2	Varış yaklaşık 2 saat	
+307	Varış yaklaşık 2 saat 5 dakika.	0.000	2.59	1	Varış yaklaşık 2 saat 5 dakika.	
+308	Varış yaklaşık 2 saat 10 dakika.	0.000	2.48	1	Varış yaklaşık 2 saat 10 dakika	
+309	Varış yaklaşık 2 saat 15 dakika.	0.000	2.56	1	Varış yaklaşık 2 saat 15 dakika.	
+310	Varış yaklaşık 2 saat 20 dakika.	0.000	2.47	1	Varış yaklaşık 2 saat 20 dakika.	
+311	Varış yaklaşık 2 saat 25 dakika.	0.000	2.57	1	Varış yaklaşık 2 saat 25 dakika.	
+312	Varış yaklaşık 2 saat 30 dakika.	0.000	2.56	1	Varış yaklaşık 2 saat 30 dakika.	
+313	Varış yaklaşık 2 saat 35 dakika.	0.000	3.09	1	Varış yaklaşık 2 saat 35 dakika.	
+314	Varış yaklaşık 2 saat 40 dakika.	0.000	2.40	1	Varış yaklaşık 2 saat 40 dakika.	
+315	Varış yaklaşık 2 saat 45 dakika.	0.000	2.47	1	Varış yaklaşık 2 saat 45 dakika.	
+316	Varış yaklaşık 2 saat 50 dakika.	0.000	2.86	1	Varış yaklaşık 2 saat 50 dakika.	
+317	Varış yaklaşık 2 saat 55 dakika.	0.000	2.66	1	Varış yaklaşık 2 saat 55 dakika.	
+318	Varış yaklaşık 3 saat.	0.000	1.77	1	Varış yaklaşık 3 saat.	
+319	Varış yaklaşık 3 saat 5 dakika.	0.000	2.41	1	Varış yaklaşık 3 saat 5 dakika.	
+320	Varış yaklaşık 3 saat 10 dakika.	0.000	2.82	1	Varış yaklaşık 3 saat 10 dakika	
+321	Varış yaklaşık 3 saat 15 dakika.	0.000	2.61	1	Varış yaklaşık 3 saat 15 dakika.	
+322	Varış yaklaşık 3 saat 20 dakika.	0.000	2.74	1	Varış yaklaşık 3 saat 20 dakika.	
+323	Varış yaklaşık 3 saat 25 dakika.	0.000	2.86	1	Varış yaklaşık 3 saat 25 dakika.	
+324	Varış yaklaşık 3 saat 30 dakika.	0.000	2.49	2	Varış yaklaşık 3 saat 30 dakika.	
+325	Varış yaklaşık 3 saat 35 dakika.	0.000	2.65	1	Varış yaklaşık 3 saat 35 dakika.	
+326	Varış yaklaşık 3 saat 40 dakika.	0.000	2.48	1	Varış yaklaşık 3 saat 40 dakika.	
+327	Varış yaklaşık 3 saat 45 dakika.	0.000	2.71	1	Varış yaklaşık 3 saat 45 dakika.	
+328	Varış yaklaşık 3 saat 50 dakika.	0.000	2.71	1	Varış yaklaşık 3 saat 50 dakika	
+329	Varış yaklaşık 3 saat 55 dakika.	0.000	2.72	1	Varış yaklaşık 3 saat 55 dakika	
+330	Varış yaklaşık 4 saat.	0.000	1.84	1	Varış yaklaşık 4 saat.	
+331	Varış yaklaşık 4 saat 5 dakika.	0.000	2.49	1	Varış yaklaşık 4 saat 5 dakika.	
+332	Varış yaklaşık 4 saat 10 dakika.	0.000	2.57	1	Varış yaklaşık 4 saat 10 dakika.	
+333	Varış yaklaşık 4 saat 15 dakika.	0.000	2.72	1	Varış yaklaşık 4 saat 15 dakika.	
+334	Varış yaklaşık 4 saat 20 dakika.	0.000	2.65	1	Varış yaklaşık 4 saat 20 dakika.	
+335	Varış yaklaşık 4 saat 25 dakika.	0.000	2.79	1	Varış yaklaşık 4 saat 25 dakika.	
+336	Varış yaklaşık 4 saat 30 dakika.	0.000	2.80	1	Varış yaklaşık 4 saat 30 dakika.	
+337	Varış yaklaşık 4 saat 35 dakika.	0.000	2.81	2	Varış yaklaşık 4 saat 35 dakika.	
+338	Varış yaklaşık 4 saat 40 dakika.	0.000	2.44	1	Varış yaklaşık 4 saat 40 dakika.	
+339	Varış yaklaşık 4 saat 45 dakika.	0.000	2.74	1	Varış yaklaşık 4 saat 45 dakika.	
+340	Varış yaklaşık 4 saat 50 dakika.	0.000	2.33	2	Varış yaklaşık 4 saat 50 dakika.	
+341	Varış yaklaşık 4 saat 55 dakika.	0.000	2.97	1	Varış yaklaşık 4 saat 55 dakika.	
+342	Varış yaklaşık 5 saat.	0.000	1.76	1	Varış yaklaşık 5 saat.	
+343	Varış yaklaşık 5 saat 5 dakika.	0.000	2.53	1	Varış yaklaşık 5 saat 5 dakika.	
+344	Varış yaklaşık 5 saat 10 dakika.	0.000	2.57	1	Varış yaklaşık 5 saat 10 dakika.	
+345	Varış yaklaşık 5 saat 15 dakika.	0.000	2.57	1	Varış yaklaşık 5 saat 15 dakika.	
+346	Varış yaklaşık 5 saat 20 dakika.	0.000	2.31	1	Varış yaklaşık 5 saat 20 dakika.	
+347	Varış yaklaşık 5 saat 25 dakika.	0.000	2.74	1	Varış yaklaşık 5 saat 25 dakika.	
+348	Varış yaklaşık 5 saat 30 dakika.	0.033	2.40	3	Varış yaklaşıp 5 saat 30 dakika.	
+349	Varış yaklaşık 5 saat 35 dakika.	0.000	2.61	1	Varış yaklaşık 5 saat 35 dakika.	
+350	Varış yaklaşık 5 saat 40 dakika.	0.000	2.41	1	Varış yaklaşık 5 saat 40 dakika.	
+351	Varış yaklaşık 5 saat 45 dakika.	0.000	2.72	1	Varış yaklaşık 5 saat 45 dakika.	
+352	Varış yaklaşık 5 saat 50 dakika.	0.000	2.53	1	Varış yaklaşık 5 saat 50 dakika.	
+353	Varış yaklaşık 5 saat 55 dakika.	0.000	2.68	1	Varış yaklaşık 5 saat 55 dakika.	
+354	Varış yaklaşık 6 saat.	0.000	1.93	1	Varış yaklaşık 6 saat	
+355	Varış yaklaşık 6 saat 30 dakika.	0.000	2.66	1	Varış yaklaşık 6 saat 30 dakika.	
+356	Varış yaklaşık 7 saat.	0.000	1.77	1	Varış yaklaşık 7 saat.	
+357	Varış yaklaşık 7 saat 30 dakika.	0.000	2.70	1	Varış yaklaşık 7 saat 30 dakika.	
+358	Varış yaklaşık 8 saat.	0.000	1.73	1	Varış yaklaşık 8 saat.	
+359	Varış yaklaşık 8 saat 30 dakika.	0.000	2.56	1	Varış yaklaşık 8 saat 30 dakika.	
+360	Varış yaklaşık 9 saat.	0.000	1.80	1	Varış yaklaşık 9 saat.	
+361	Varış yaklaşık 9 saat 30 dakika.	0.000	2.48	1	Varış yaklaşık 9 saat 30 dakika.	
+362	Varış yaklaşık 10 saat.	0.000	1.73	1	Varış yaklaşık 10 saat.	
+363	Varış yaklaşık 10 saat 30 dakika.	0.000	2.68	1	Varış yaklaşık 10 saat 30 dakika.	
+364	Varış yaklaşık 11 saat.	0.000	1.85	1	Varış yaklaşık 11 saat.	
+365	Varış yaklaşık 11 saat 30 dakika.	0.000	2.86	1	Varış yaklaşık 11 saat 30 dakika.	
+366	Varış yaklaşık 12 saat.	0.000	2.02	1	Varış yaklaşık 12 saat.	
+367	Varış yaklaşık 12 saat 30 dakika.	0.000	2.79	1	Varış yaklaşık 12 saat 30 dakika.	
+368	İleride yol kapalı.	0.000	1.21	1	İleride yol kapalı.	
+369	İleride yol çalışması var.	0.000	1.68	1	İleride yol çalışması var.	
+370	İleride şerit kapalı.	0.000	1.37	2	İleride şerit kapalı.	
+371	İleride kaza var.	0.000	1.20	1	ileride kaza var.	
+372	İleride trafik yoğun.	0.000	1.39	1	İleride trafik yoğun	
+373	İleride arızalı araç var.	0.000	1.77	1	İleride arızalı araç var.	
+374	İleride yolda tehlike var.	0.000	1.68	1	İleride yolda tehlike var.	
+375	İleride buzlanma var.	0.000	1.36	1	İleride buzlanma var.	
+376	İleride su baskını var.	0.000	1.46	1	İleride su baskını var.	
+377	İleride sis var.	0.000	1.21	1	ileride sis var	
+378	Yeni rota alındı.	0.000	1.08	1	Yeni rota alındı.	
+379	Trafik nedeniyle daha hızlı bir yol seçildi.	0.000	2.87	1	Trafik nedeniyle daha hızlı bir yol seçildi.	
+380	Yaklaşık 2 dakika gecikme.	0.000	1.92	1	Yaklaşık 2 dakika gecikme.	
+381	Yaklaşık 3 dakika gecikme.	0.000	2.00	1	Yaklaşık 3 dakika gecikme	
+382	Yaklaşık 4 dakika gecikme.	0.000	2.03	1	Yaklaşık 4 dakika gecikme.	
+383	Yaklaşık 5 dakika gecikme.	0.000	1.92	1	Yaklaşık 5 dakika gecikme.	
+384	Yaklaşık 6 dakika gecikme.	0.000	2.00	1	Yaklaşık 6 dakika gecikme.	
+385	Yaklaşık 7 dakika gecikme.	0.000	2.07	1	Yaklaşık 7 dakika gecikme.	
+386	Yaklaşık 8 dakika gecikme.	0.000	1.92	1	Yaklaşık 8 dakika gecikme	
+387	Yaklaşık 9 dakika gecikme.	0.000	1.93	1	Yaklaşık 9 dakika gecikme.	
+388	Yaklaşık 10 dakika gecikme.	0.000	1.87	1	Yaklaşık 10 dakika gecikme.	
+389	Yaklaşık 11 dakika gecikme.	0.000	2.10	1	Yaklaşık 11 dakika gecikme.	
+390	Yaklaşık 12 dakika gecikme.	0.000	2.09	1	Yaklaşık 12 dakika gecikme	
+391	Yaklaşık 13 dakika gecikme.	0.000	2.27	1	Yaklaşık 13 dakika gecikme	
+392	Yaklaşık 14 dakika gecikme.	0.000	2.56	1	Yaklaşık 14 dakika gecikme	
+393	Yaklaşık 15 dakika gecikme.	0.000	2.15	1	Yaklaşık 15 dakika gecikme.	
+394	Yaklaşık 16 dakika gecikme.	0.000	2.33	1	Yaklaşık 16 dakika gecikme	
+395	Yaklaşık 17 dakika gecikme.	0.000	2.11	1	Yaklaşık 17 dakika gecikme.	
+396	Yaklaşık 18 dakika gecikme.	0.000	2.05	1	Yaklaşık 18 dakika gecikme.	
+397	Yaklaşık 19 dakika gecikme.	0.000	2.26	1	Yaklaşık 19 dakika gecikme.	
+398	Yaklaşık 20 dakika gecikme.	0.000	1.98	1	Yaklaşık 20 dakika gecikme.	
+399	Yaklaşık 21 dakika gecikme.	0.000	2.17	1	Yaklaşık 21 dakika gecikme.	
+400	Yaklaşık 22 dakika gecikme.	0.000	2.17	1	Yaklaşık 22 dakika gecikme.	
+401	Yaklaşık 23 dakika gecikme.	0.000	2.15	1	Yaklaşık 23 dakika gecikme.	
+402	Yaklaşık 24 dakika gecikme.	0.000	2.32	1	Yaklaşık 24 dakika gecikme.	
+403	Yaklaşık 25 dakika gecikme.	0.000	2.36	1	Yaklaşık 25 dakika gecikme.	
+404	Yaklaşık 26 dakika gecikme.	0.000	2.41	1	Yaklaşık 26 dakika gecikme.	
+405	Yaklaşık 27 dakika gecikme.	0.000	2.09	1	Yaklaşık 27 dakika gecikme.	
+406	Yaklaşık 28 dakika gecikme.	0.000	2.40	1	Yaklaşık 28 dakika gecikme.	
+407	Yaklaşık 29 dakika gecikme.	0.000	2.31	1	Yaklaşık 29 dakika gecikme.	
+408	Yaklaşık 30 dakika gecikme.	0.000	1.92	1	Yaklaşık 30 dakika gecikme.	
+409	Yaklaşık 31 dakika gecikme.	0.000	2.32	1	Yaklaşık 31 dakika gecikme.	
+410	Yaklaşık 32 dakika gecikme.	0.000	2.17	1	Yaklaşık 32 dakika gecikme	
+411	Yaklaşık 33 dakika gecikme.	0.000	2.17	1	Yaklaşık 33 dakika gecikme.	
+412	Yaklaşık 34 dakika gecikme.	0.000	2.33	1	Yaklaşık 34 dakika gecikme.	
+413	Yaklaşık 35 dakika gecikme.	0.000	2.45	1	Yaklaşık 35 dakika gecikme.	
+414	Yaklaşık 36 dakika gecikme.	0.000	2.40	1	Yaklaşık 36 dakika gecikme	
+415	Yaklaşık 37 dakika gecikme.	0.000	2.23	1	Yaklaşık 37 dakika gecikme	
+416	Yaklaşık 38 dakika gecikme.	0.000	2.27	1	Yaklaşık 38 dakika gecikme.	
+417	Yaklaşık 39 dakika gecikme.	0.000	2.25	1	Yaklaşık 39 dakika gecikme	
+418	Yaklaşık 40 dakika gecikme.	0.000	1.87	1	Yaklaşık 40 dakika gecikme.	
+419	Yaklaşık 41 dakika gecikme.	0.000	2.26	1	Yaklaşık 41 dakika gecikme	
+420	Yaklaşık 42 dakika gecikme.	0.000	2.16	1	Yaklaşık 42 dakika gecikme.	
+421	Yaklaşık 43 dakika gecikme.	0.000	2.25	1	Yaklaşık 43 dakika gecikme	
+422	Yaklaşık 44 dakika gecikme.	0.000	2.24	1	Yaklaşık 44 dakika gecikme.	
+423	Yaklaşık 45 dakika gecikme.	0.000	2.12	1	Yaklaşık 45 dakika gecikme.	
+424	Yaklaşık 46 dakika gecikme.	0.000	2.26	1	Yaklaşık 46 dakika gecikme.	
+425	Yaklaşık 47 dakika gecikme.	0.000	2.43	1	Yaklaşık 47 dakika gecikme.	
+426	Yaklaşık 48 dakika gecikme.	0.000	2.25	1	Yaklaşık 48 dakika gecikme	
+427	Yaklaşık 49 dakika gecikme.	0.000	2.40	1	Yaklaşık 49 dakika gecikme.	
+428	Yaklaşık 50 dakika gecikme.	0.000	2.00	1	Yaklaşık 50 dakika gecikme.	
+429	Yaklaşık 51 dakika gecikme.	0.000	2.24	1	Yaklaşık elli bir dakika gecikme.	
+430	Yaklaşık 52 dakika gecikme.	0.000	2.60	1	Yaklaşık 52 dakika gecikme.	
+431	Yaklaşık 53 dakika gecikme.	0.000	2.25	1	Yaklaşık 53 dakika gecikme.	
+432	Yaklaşık 54 dakika gecikme.	0.000	2.25	1	Yaklaşık 54 dakika gecikme.	
+433	Yaklaşık 55 dakika gecikme.	0.000	2.16	1	Yaklaşık 55 dakika gecikme.	
+434	Yaklaşık 56 dakika gecikme.	0.000	2.40	1	Yaklaşık 56 dakika gecikme.	
+435	Yaklaşık 57 dakika gecikme.	0.000	2.40	1	Yaklaşık 57 dakika gecikme.	
+436	Yaklaşık 58 dakika gecikme.	0.000	2.32	1	Yaklaşık 58 dakika gecikme.	
+437	Yaklaşık 59 dakika gecikme.	0.000	2.31	1	Yaklaşık 59 dakika gecikme.	
+438	Yaklaşık 60 dakika gecikme.	0.000	2.06	1	Yaklaşık 60 dakika gecikme.	
+439	Yaklaşık 5 dakika kazanırsınız.	0.000	2.15	1	Yaklaşık 5 dakika kazanırsınız.	
+440	Yaklaşık 6 dakika kazanırsınız.	0.000	2.41	1	Yaklaşık 6 dakika kazanırsınız.	
+441	Yaklaşık 7 dakika kazanırsınız.	0.000	2.33	1	yaklaşık 7 dakika kazanırsınız.	
+442	Yaklaşık 8 dakika kazanırsınız.	0.000	2.40	1	Yaklaşık 8 dakika kazanırsınız.	
+443	Yaklaşık 9 dakika kazanırsınız.	0.000	2.31	1	Yaklaşık 9 dakika kazanırsınız.	
+444	Yaklaşık 10 dakika kazanırsınız.	0.000	2.16	1	Yaklaşık 10 dakika kazanırsınız.	
+445	Yaklaşık 11 dakika kazanırsınız.	0.000	2.47	1	yaklaşık 11 dakika kazanırsınız.	
+446	Yaklaşık 12 dakika kazanırsınız.	0.000	2.36	1	Yaklaşık 12 dakika kazanırsınız.	
+447	Yaklaşık 13 dakika kazanırsınız.	0.000	2.65	1	yaklaşık 13 dakika kazanırsınız.	
+448	Yaklaşık 14 dakika kazanırsınız.	0.000	2.48	1	Yaklaşık 14 dakika kazanırsınız.	
+449	Yaklaşık 15 dakika kazanırsınız.	0.000	2.47	1	yaklaşık 15 dakika kazanırsınız.	
+450	Yaklaşık 16 dakika kazanırsınız.	0.000	2.64	1	Yaklaşık 16 dakika kazanırsınız.	
+451	Yaklaşık 17 dakika kazanırsınız.	0.000	2.54	1	yaklaşık 17 dakika kazanırsınız.	
+452	Yaklaşık 18 dakika kazanırsınız.	0.000	2.62	1	yaklaşık 18 dakika kazanırsınız.	
+453	Yaklaşık 19 dakika kazanırsınız.	0.000	2.55	1	yaklaşık 19 dakika kazanırsınız.	
+454	Yaklaşık 20 dakika kazanırsınız.	0.000	2.33	1	yaklaşık 20 dakika kazanırsınız.	
+455	Yaklaşık 21 dakika kazanırsınız.	0.000	2.47	1	Yaklaşık 21 dakika kazanırsınız.	
+456	Yaklaşık 22 dakika kazanırsınız.	0.000	2.53	1	Yaklaşık 22 dakika kazanırsınız.	
+457	Yaklaşık 23 dakika kazanırsınız.	0.000	2.48	1	yaklaşık 23 dakika kazanırsınız.	
+458	Yaklaşık 24 dakika kazanırsınız.	0.000	2.57	1	Yaklaşık 24 dakika kazanırsınız.	
+459	Yaklaşık 25 dakika kazanırsınız.	0.000	2.53	1	Yaklaşık 25 dakika kazanırsınız.	
+460	Yaklaşık 26 dakika kazanırsınız.	0.000	2.56	1	Yaklaşık 26 dakika kazanırsınız.	
+461	Yaklaşık 27 dakika kazanırsınız.	0.000	2.64	1	Yaklaşık 27 dakika kazanırsınız.	
+462	Yaklaşık 28 dakika kazanırsınız.	0.000	2.73	1	Yaklaşık 28 dakika kazanırsınız.	
+463	Yaklaşık 29 dakika kazanırsınız.	0.000	2.55	1	yaklaşık 29 dakika kazanırsınız.	
+464	Yaklaşık 30 dakika kazanırsınız.	0.000	2.24	1	yaklaşık 30 dakika kazanırsınız.	
+465	Yaklaşık 31 dakika kazanırsınız.	0.000	2.51	1	Yaklaşık 31 dakika kazanırsınız.	
+466	Yaklaşık 32 dakika kazanırsınız.	0.000	2.67	1	yaklaşık 32 dakika kazanırsınız.	
+467	Yaklaşık 33 dakika kazanırsınız.	0.000	2.59	1	Yaklaşık 33 dakika kazanırsınız.	
+468	Yaklaşık 34 dakika kazanırsınız.	0.000	2.56	1	yaklaşık 34 dakika kazanırsınız.	
+469	Yaklaşık 35 dakika kazanırsınız.	0.000	2.52	1	Yaklaşık 35 dakika kazanırsınız.	
+470	Yaklaşık 36 dakika kazanırsınız.	0.000	2.65	1	Yaklaşık 36 dakika kazanırsınız.	
+471	Yaklaşık 37 dakika kazanırsınız.	0.000	2.52	1	Yaklaşık 37 dakika kazanırsınız.	
+472	Yaklaşık 38 dakika kazanırsınız.	0.000	2.87	1	Yaklaşık 38 dakika kazanırsınız.	
+473	Yaklaşık 39 dakika kazanırsınız.	0.000	2.72	1	yaklaşık 39 dakika kazanırsınız.	
+474	Yaklaşık 40 dakika kazanırsınız.	0.000	2.27	1	Yaklaşık 40 dakika kazanırsınız.	
+475	Yaklaşık 41 dakika kazanırsınız.	0.000	2.40	1	Yaklaşık 41 dakika kazanırsınız.	
+476	Yaklaşık 42 dakika kazanırsınız.	0.000	2.58	1	yaklaşık 42 dakika kazanırsınız.	
+477	Yaklaşık 43 dakika kazanırsınız.	0.000	2.45	1	Yaklaşık 43 dakika kazanırsınız.	
+478	Yaklaşık 44 dakika kazanırsınız.	0.000	2.59	1	Yaklaşık 44 dakika kazanırsınız.	
+479	Yaklaşık 45 dakika kazanırsınız.	0.000	2.44	1	Yaklaşık 45 dakika kazanırsınız.	
+480	Yaklaşık 46 dakika kazanırsınız.	0.000	2.56	1	yaklaşık 46 dakika kazanırsınız.	
+481	Yaklaşık 47 dakika kazanırsınız.	0.000	2.47	1	yaklaşık 47 dakika kazanırsınız.	
+482	Yaklaşık 48 dakika kazanırsınız.	0.000	2.68	1	Yaklaşık 48 dakika kazanırsınız.	
+483	Yaklaşık 49 dakika kazanırsınız.	0.000	2.56	1	Yaklaşık 49 dakika kazanırsınız.	
+484	Yaklaşık 50 dakika kazanırsınız.	0.000	2.47	1	Yaklaşık 50 dakika kazanırsınız.	
+485	Yaklaşık 51 dakika kazanırsınız.	0.000	2.45	1	Yaklaşık 51 dakika kazanırsınız.	
+486	Yaklaşık 52 dakika kazanırsınız.	0.000	2.66	1	Yaklaşık 52 dakika kazanırsınız.	
+487	Yaklaşık 53 dakika kazanırsınız.	0.000	2.56	1	Yaklaşık 53 dakika kazanırsınız.	
+488	Yaklaşık 54 dakika kazanırsınız.	0.000	2.88	1	Yaklaşık 54 dakika kazanırsınız.	
+489	Yaklaşık 55 dakika kazanırsınız.	0.000	2.55	1	Yaklaşık 55 dakika kazanırsınız.	
+490	Yaklaşık 56 dakika kazanırsınız.	0.000	2.56	1	Yaklaşık 56 dakika kazanırsınız.	
+491	Yaklaşık 57 dakika kazanırsınız.	0.000	2.63	1	Yaklaşık 57 dakika kazanırsınız.	
+492	Yaklaşık 58 dakika kazanırsınız.	0.000	2.80	1	Yaklaşık 58 dakika kazanırsınız.	
+493	Yaklaşık 59 dakika kazanırsınız.	0.000	2.70	1	Yaklaşık 59 dakika kazanırsınız.	
+494	Yaklaşık 60 dakika kazanırsınız.	0.000	2.42	1	Yaklaşık 60 dakika kazanırsınız.	
