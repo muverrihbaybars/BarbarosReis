@@ -10,6 +10,8 @@ import android.os.Build
 import android.widget.PopupMenu
 import com.bee.barbarosreis.arama.Kayitlar
 import com.bee.barbarosreis.harita.Gunes
+import com.bee.barbarosreis.harita.HataBildirimi
+import androidx.constraintlayout.widget.ConstraintSet
 import android.location.Location
 import android.os.Bundle
 import android.os.Looper
@@ -134,6 +136,20 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     private val yonlendirici = Yonlendirici(this)
     private lateinit var seslendirici: Seslendirici
 
+    // v0.8: hata bildirme, genel bakış, araç ekranı, yatay düzen
+    private lateinit var hataBildirimi: HataBildirimi
+    private val bildirimIscisi = Executors.newSingleThreadExecutor()
+    private var bildirmede = false
+    private var genelBakista = false
+    private var aracModu = false
+    private var dugmeIlkYukseklik = 0
+    private val genelBakisBitir = Runnable { if (genelBakista) takibeGec() }
+
+    /** Sürüşte büyük yazı ve düğmeler (varsayılan açık). */
+    private var buyukEkran: Boolean
+        get() = getSharedPreferences("ayar", MODE_PRIVATE).getBoolean("buyuk", true)
+        set(v) { getSharedPreferences("ayar", MODE_PRIVATE).edit().putBoolean("buyuk", v).apply() }
+
     private var rotaKaynagi: GeoJsonSource? = null
     private var hedefKaynagi: GeoJsonSource? = null
     private var olayCizgiKaynagi: GeoJsonSource? = null
@@ -197,6 +213,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     private val geri = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             when {
+                bildirmede -> bildirmeyiKapat()
                 b.sonucKart.visibility == View.VISIBLE -> sonuclariKapat()
                 mod == Mod.SURUS -> surusuBitir()
                 mod == Mod.ONIZLEME -> onizlemeyiKapat()
@@ -236,13 +253,26 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             m.addOnCameraMoveStartedListener { neden ->
                 if (neden == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) {
                     takibiBirak()
+                    if (genelBakista) {
+                        // Kullanıcı rotaya bakıyor: yola dönüşü ertele
+                        b.root.removeCallbacks(genelBakisBitir)
+                        b.root.postDelayed(genelBakisBitir, 15_000)
+                    }
                 }
             }
             m.addOnMapLongClickListener { p ->
-                if (mod != Mod.SURUS) haritadanHedefSec(Nokta(p.latitude, p.longitude))
+                if (mod != Mod.SURUS && !bildirmede) haritadanHedefSec(Nokta(p.latitude, p.longitude))
                 true
             }
+            duzeniUygula()
         }
+
+        hataBildirimi = HataBildirimi(this)
+        dugmeIlkYukseklik = b.anaDugme.minHeight
+        b.genelBakisDugmesi.setOnClickListener { if (genelBakista) takibeGec() else genelBakis() }
+        b.bildirDugmesi.setOnClickListener { bildirimPenceresi() }
+        b.bildirVazgec.setOnClickListener { bildirmeyiKapat() }
+        duzeniUygula()
 
         b.takipDugmesi.setOnClickListener { takibeGec() }
         b.yonDugmesi.setOnClickListener { yonModunuDegistir() }
@@ -283,7 +313,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         if (SurusServisi.bitirIstegiMi(intent)) SurusServisi.durdur(this)
         b.sesDugmesi.setOnClickListener {
             seslendirici.sessiz = !seslendirici.sessiz
-            b.sesDugmesi.text = getString(if (seslendirici.sessiz) R.string.ses_kapali else R.string.ses_acik)
+            sesDugmesiniYaz()
         }
     }
 
@@ -322,6 +352,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     override fun onConfigurationChanged(yeni: Configuration) {
         super.onConfigurationChanged(yeni)
         geceyiDenetle(zorla = true)
+        duzeniUygula()
     }
 
     private fun internetStili(): String =
@@ -576,10 +607,16 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     }
 
     private fun takibeGec() {
+        if (genelBakista) {
+            genelBakista = false
+            b.root.removeCallbacks(genelBakisBitir)
+            b.genelBakisDugmesi.text = getString(R.string.rotayi_gor)
+        }
         val m = map ?: return
         if (!m.locationComponent.isLocationComponentActivated) return
         takipte = true
         val lc = m.locationComponent
+        kameraDolgusu()
         lc.cameraMode = if (yonYukari) CameraMode.TRACKING_GPS else CameraMode.TRACKING_GPS_NORTH
         lc.zoomWhileTracking(16.5)
         lc.tiltWhileTracking(if (yonYukari) 45.0 else 0.0)
@@ -588,7 +625,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
 
     private fun takibiBirak() {
         takipte = false
-        b.takipDugmesi.show()
+        if (!bildirmede) b.takipDugmesi.show()
     }
 
     private fun yonModunuDegistir() {
@@ -719,6 +756,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         b.denemeDugmesi.visibility = View.VISIBLE
         b.iptalDugmesi.visibility = View.VISIBLE
         b.sesDugmesi.visibility = View.GONE
+        b.genelBakisDugmesi.visibility = View.GONE
         b.kaydetDugmesi.visibility = View.VISIBLE
         geriyiGuncelle()
 
@@ -736,9 +774,15 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         val sinir = LatLngBounds.Builder()
             .includes(r.noktalar.map { LatLng(it.lat, it.lon) })
             .build()
-        val ust = b.ustAlan.height + 60
-        val alt = b.altKart.height.coerceAtLeast(400) + 60
-        m.animateCamera(CameraUpdateFactory.newLatLngBounds(sinir, 80, ust, 80, alt), 800)
+        if (yatay()) {
+            // Paneller solda: rota sağ tarafa sığdırılır
+            val sol = panelGenisligi() + dp(24)
+            m.animateCamera(CameraUpdateFactory.newLatLngBounds(sinir, sol, 60, 80, 60), 800)
+        } else {
+            val ust = b.ustAlan.height + 60
+            val alt = b.altKart.height.coerceAtLeast(400) + 60
+            m.animateCamera(CameraUpdateFactory.newLatLngBounds(sinir, 80, ust, 80, alt), 800)
+        }
     }
 
     private fun onizlemeyiKapat() {
@@ -766,7 +810,11 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         b.anaDugme.text = getString(R.string.bitir)
         b.iptalDugmesi.visibility = View.GONE
         b.sesDugmesi.visibility = View.VISIBLE
+        sesDugmesiniYaz()
+        b.genelBakisDugmesi.visibility = View.VISIBLE
+        b.genelBakisDugmesi.text = getString(R.string.rotayi_gor)
         b.kaydetDugmesi.visibility = View.GONE
+        aracEkrani(buyukEkran)
         if (!deneme) hedef?.let { kayitlar.sonaEkle(it) }
         bildirimIzniniSor()
         sonBildirim = ""
@@ -821,6 +869,10 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             sonKonum?.let { lc.forceLocationUpdate(it) }
         }
         yonlendirici.bitir()
+        b.root.removeCallbacks(genelBakisBitir)
+        genelBakista = false
+        b.genelBakisDugmesi.visibility = View.GONE
+        aracEkrani(false)
         b.hizSiniri.visibility = View.GONE
         seritleriGoster(null)
         b.hiz.setTextColor(ContextCompat.getColor(this, R.color.yazi))
@@ -871,7 +923,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         } else {
             b.hizSiniri.visibility = View.VISIBLE
             b.hizSiniri.text = if (sinir < 0) "∞" else sinir.toString()
-            b.hizSiniri.textSize = if (sinir >= 100) 20f else 24f
+            b.hizSiniri.textSize = (if (sinir >= 100) 20f else 24f) * (if (aracModu) 1.25f else 1f)
         }
         b.hiz.setTextColor(if (asim && mod == Mod.SURUS) 0xFFFF6B6B.toInt() else ContextCompat.getColor(this, R.color.yazi))
     }
@@ -1179,12 +1231,23 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         })
         p.menu.add(0, 3, 2, "Trafik anahtarı")
         p.menu.add(0, 4, 3, "Ev ve İş adresleri")
+        p.menu.add(0, 5, 4, "Sürüşte büyük düğmeler: " + if (buyukEkran) "açık" else "kapalı")
+        p.menu.add(0, 6, 5, "Haritada hata bildir")
+        if (hataBildirimi.gonderilenler.isNotEmpty() || hataBildirimi.bekleyenSayisi > 0) {
+            p.menu.add(0, 7, 6, "Bildirimlerim")
+        }
         p.setOnMenuItemClickListener {
             when (it.itemId) {
                 1 -> veriPenceresi()
                 2 -> gorunumPenceresi()
                 3 -> anahtarPenceresi()
                 4 -> evIsBilgisi()
+                5 -> {
+                    buyukEkran = !buyukEkran
+                    Toast.makeText(this, if (buyukEkran) "Sürüşte büyük yazı ve düğmeler" else "Sürüşte normal boyut", Toast.LENGTH_SHORT).show()
+                }
+                6 -> bildirmeyeBasla()
+                7 -> bildirimlerim()
             }
             true
         }
@@ -1267,6 +1330,248 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         geriyiGuncelle()
     }
 
+    // ---------------------------------------------------------------- Yatay düzen, araç ekranı (v0.8)
+
+    private fun yatay(): Boolean =
+        resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    /** Yatayda soldaki panellerin genişliği (px). */
+    private fun panelGenisligi(): Int =
+        dp(minOf(420f, resources.configuration.screenWidthDp * 0.46f).roundToInt())
+
+    /**
+     * Dikeyde paneller üstte ve altta tam genişlik; yatayda (araç tutucusu) soldaki sütunda,
+     * harita ve ok sağda kalır. Hız göstergesi yatayda sağ alta geçer.
+     */
+    private fun duzeniUygula() {
+        val y = yatay()
+        val m = dp(12)
+        val cs = ConstraintSet()
+        cs.clone(b.root)
+        for (id in intArrayOf(R.id.ustAlan, R.id.altKart, R.id.bildirKart)) {
+            if (y) {
+                cs.constrainWidth(id, panelGenisligi())
+                cs.clear(id, ConstraintSet.END)
+            } else {
+                cs.constrainWidth(id, 0)
+                cs.connect(id, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END, m)
+            }
+        }
+        if (y) {
+            cs.connect(R.id.yonDugmesi, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP, m)
+            cs.clear(R.id.hizPaneli, ConstraintSet.START)
+            cs.connect(R.id.hizPaneli, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END, m)
+            cs.connect(R.id.hizPaneli, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, m)
+            cs.clear(R.id.hizSiniri, ConstraintSet.START)
+            cs.connect(R.id.hizSiniri, ConstraintSet.END, R.id.hizPaneli, ConstraintSet.START, m)
+            cs.connect(R.id.hizSiniri, ConstraintSet.BOTTOM, R.id.hizPaneli, ConstraintSet.BOTTOM, 0)
+            cs.connect(R.id.takipDugmesi, ConstraintSet.BOTTOM, R.id.hizPaneli, ConstraintSet.TOP, m)
+        } else {
+            cs.connect(R.id.yonDugmesi, ConstraintSet.TOP, R.id.ustAlan, ConstraintSet.BOTTOM, dp(8))
+            cs.clear(R.id.hizPaneli, ConstraintSet.END)
+            cs.connect(R.id.hizPaneli, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, m)
+            cs.connect(R.id.hizPaneli, ConstraintSet.BOTTOM, R.id.altKart, ConstraintSet.TOP, m)
+            cs.clear(R.id.hizSiniri, ConstraintSet.END)
+            cs.connect(R.id.hizSiniri, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, m)
+            cs.connect(R.id.hizSiniri, ConstraintSet.BOTTOM, R.id.hizPaneli, ConstraintSet.TOP, dp(8))
+            cs.connect(R.id.takipDugmesi, ConstraintSet.BOTTOM, R.id.altKart, ConstraintSet.TOP, m)
+        }
+        cs.applyTo(b.root)
+        map?.uiSettings?.setCompassMargins(0, if (y) dp(120) else 560, 32, 0)
+        // Boyutlar yerleşince kamerayı yeniden ayarla
+        b.root.post {
+            if (takipte) kameraDolgusu()
+            else if (mod == Mod.ONIZLEME) rota?.let { kameraySigdir(it) }
+        }
+    }
+
+    /**
+     * Takipte okun ekrandaki yeri. Sürüşte (gidiş yönü yukarı) ok aşağı alınır, ileri yol daha
+     * çok görünür; yatayda ok sol paneldeki kartların sağına kayar.
+     */
+    private fun kameraDolgusu() {
+        val lc = map?.locationComponent ?: return
+        if (!lc.isLocationComponentActivated) return
+        val h = b.root.height.toDouble()
+        val sol = if (yatay() && mod == Mod.SURUS) (panelGenisligi() + dp(12)).toDouble() else 0.0
+        val ust = when {
+            mod != Mod.SURUS || !yonYukari || h <= 0 -> 0.0
+            yatay() -> h * 0.30
+            else -> h * 0.38
+        }
+        lc.paddingWhileTracking(doubleArrayOf(sol, ust, 0.0, 0.0), 600)
+    }
+
+    /** Sürüşte büyük yazı ve düğmeler (araç tutucusunda kolay okuma ve dokunma). */
+    private fun aracEkrani(acik: Boolean) {
+        aracModu = acik
+        val f = if (acik) 1f else 0f
+        fun boy(normal: Float, buyuk: Float) = normal + (buyuk - normal) * f
+        b.okIsareti.textSize = boy(48f, 64f)
+        b.okIsareti.layoutParams = b.okIsareti.layoutParams.apply { width = dp(if (acik) 82 else 64) }
+        b.manevraMesafe.textSize = boy(30f, 40f)
+        b.manevraMetni.textSize = boy(18f, 23f)
+        b.yolAdi.textSize = boy(15f, 18f)
+        b.hiz.textSize = boy(40f, 52f)
+        b.altBaslik.textSize = boy(20f, 26f)
+        b.altBilgi.textSize = boy(15f, 18f)
+        val yukseklik = if (acik) dp(64) else dugmeIlkYukseklik
+        for (d in listOf(b.anaDugme, b.genelBakisDugmesi, b.sesDugmesi, b.denemeDugmesi)) {
+            d.textSize = boy(14f, 18f)
+            d.minHeight = yukseklik
+            d.minimumHeight = yukseklik
+        }
+        for (d in listOf(b.yonDugmesi, b.trafikDugmesi)) {
+            d.textSize = boy(12f, 15f)
+            d.minHeight = if (acik) dp(56) else dugmeIlkYukseklik
+            d.minimumHeight = d.minHeight
+        }
+        val levha = dp(if (acik) 76 else 62)
+        b.hizSiniri.layoutParams = b.hizSiniri.layoutParams.apply { width = levha; height = levha }
+    }
+
+    private fun sesDugmesiniYaz() {
+        b.sesDugmesi.text = if (seslendirici.sessiz) "🔇" else "🔊"
+        b.sesDugmesi.contentDescription = getString(if (seslendirici.sessiz) R.string.ses_kapali else R.string.ses_acik)
+    }
+
+    /** Sürüşte bütün rotayı gösterir; 12 sn sonra (ya da "Yola dön" ile) takibe döner. */
+    private fun genelBakis() {
+        val r = rota ?: return
+        val lc = map?.locationComponent
+        if (lc != null && lc.isLocationComponentActivated) lc.cameraMode = CameraMode.NONE
+        takibiBirak()
+        genelBakista = true
+        b.genelBakisDugmesi.text = getString(R.string.yola_don)
+        kameraySigdir(r)
+        b.root.removeCallbacks(genelBakisBitir)
+        b.root.postDelayed(genelBakisBitir, 12_000)
+    }
+
+    // ---------------------------------------------------------------- Haritada hata bildirme (v0.8)
+
+    private fun bildirmeyeBasla() {
+        sonuclariKapat()
+        bildirmede = true
+        val lc = map?.locationComponent
+        if (lc != null && lc.isLocationComponentActivated) lc.cameraMode = CameraMode.NONE
+        takipte = false
+        b.takipDugmesi.hide()
+        b.altKart.visibility = View.GONE
+        b.nisangah.visibility = View.VISIBLE
+        b.bildirKart.visibility = View.VISIBLE
+        geriyiGuncelle()
+    }
+
+    private fun bildirmeyiKapat() {
+        bildirmede = false
+        b.nisangah.visibility = View.GONE
+        b.bildirKart.visibility = View.GONE
+        if (mod == Mod.ONIZLEME) b.altKart.visibility = View.VISIBLE
+        geriyiGuncelle()
+        if (mod == Mod.SERBEST) takibeGec() else b.takipDugmesi.show()
+    }
+
+    private fun bildirimPenceresi() {
+        val m = map ?: return
+        val ekran = android.graphics.PointF(b.mapView.width / 2f, b.mapView.height / 2f)
+        val p = m.projection.fromScreenLocation(ekran)
+        val nokta = Nokta(p.latitude, p.longitude)
+        val secim = android.widget.RadioGroup(this)
+        HataBildirimi.TURLER.forEachIndexed { i, (ad, _) ->
+            secim.addView(android.widget.RadioButton(this).apply {
+                id = 1000 + i
+                text = ad
+                textSize = 16f
+                minHeight = dp(44)
+            })
+        }
+        val kutu = EditText(this).apply {
+            hint = "Ne yanlış? (isteğe bağlı) Örn: köprü yapıldı, sınır 50 değil 70"
+            textSize = 15f
+            minLines = 2
+            maxLines = 4
+        }
+        val kap = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(4), dp(22), 0)
+            addView(secim)
+            addView(kutu, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            addView(TextView(this@MainActivity).apply {
+                text = "Bildirim OpenStreetMap'e herkese açık not olarak gider; adın ve konum " +
+                    "geçmişin gitmez, sadece bu nokta ve yazdığın. Gönüllüler düzeltince " +
+                    "sonraki aylık harita güncellemesiyle uygulamaya gelir."
+                textSize = 12f
+                setPadding(0, dp(8), 0, 0)
+            })
+        }
+        val pencere = MaterialAlertDialogBuilder(this)
+            .setTitle("Bu noktada ne yanlış?")
+            .setView(android.widget.ScrollView(this).apply { addView(kap) })
+            .setPositiveButton("Gönder", null)
+            .setNegativeButton("Vazgeç", null)
+            .create()
+        pencere.setOnShowListener {
+            pencere.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+                val tur = secim.checkedRadioButtonId - 1000
+                if (tur !in HataBildirimi.TURLER.indices) {
+                    Toast.makeText(this, "Önce hata türünü seç.", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                pencere.dismiss()
+                bildirimiGonder(nokta, tur, kutu.text.toString())
+            }
+        }
+        pencere.show()
+    }
+
+    private fun bildirimiGonder(n: Nokta, tur: Int, aciklama: String) {
+        val surum = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }
+            .getOrNull() ?: "?"
+        val metin = HataBildirimi.metin(tur, aciklama, surum)
+        val baslik = HataBildirimi.TURLER[tur].first
+        bildirmeyiKapat()
+        Toast.makeText(this, "Bildirim gönderiliyor…", Toast.LENGTH_SHORT).show()
+        bildirimIscisi.execute {
+            val id = hataBildirimi.gonder(n, baslik, metin)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (id != null) {
+                    Toast.makeText(this, "Teşekkürler, bildirim gönderildi (not #$id).", Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(this, "İnternet yok ya da OSM'ye ulaşılamadı. Bildirim saklandı; bağlantı gelince kendiliğinden gönderilecek.", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    private fun bekleyenBildirimleriGonder() {
+        if (!::hataBildirimi.isInitialized || hataBildirimi.bekleyenSayisi == 0) return
+        bildirimIscisi.execute {
+            val giden = hataBildirimi.bekleyenleriGonder()
+            if (giden > 0) runOnUiThread {
+                if (!isFinishing) Toast.makeText(this, "Bekleyen $giden harita bildirimi gönderildi.", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun bildirimlerim() {
+        val liste = hataBildirimi.gonderilenler
+        val bekleyen = hataBildirimi.bekleyenSayisi
+        val bicim = SimpleDateFormat("dd.MM HH:mm", Locale("tr", "TR"))
+        val satirlar = liste.map { "${bicim.format(Date(it.zaman))} · ${it.baslik} · #${it.id}" }.toTypedArray()
+        MaterialAlertDialogBuilder(this)
+            .setTitle(if (bekleyen > 0) "Bildirimlerim ($bekleyen gönderilmeyi bekliyor)" else "Bildirimlerim")
+            .setItems(satirlar) { _, i ->
+                runCatching {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(HataBildirimi.notAdresi(liste[i].id))))
+                }
+            }
+            .setPositiveButton("Tamam", null)
+            .apply { if (liste.isEmpty()) setMessage("Henüz gönderilen yok. İnternet gelince gönderilecek.") }
+            .show()
+    }
+
     // ---------------------------------------------------------------- Yardımcılar
 
     private fun <T> arkaPlanda(is_: () -> T, sonra: (Result<T>) -> Unit) {
@@ -1283,8 +1588,11 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     private fun hata(m: String) = Toast.makeText(this, m, Toast.LENGTH_LONG).show()
 
     private fun geriyiGuncelle() {
-        geri.isEnabled = mod != Mod.SERBEST || b.sonucKart.visibility == View.VISIBLE
+        geri.isEnabled = mod != Mod.SERBEST || bildirmede || b.sonucKart.visibility == View.VISIBLE
     }
+
+    private fun dp(v: Int): Int =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
 
     private fun turkceSesYok() {
         Toast.makeText(
@@ -1305,6 +1613,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         super.onResume()
         b.mapView.onResume()
         if (mod != Mod.SURUS) veriDurumunuKontrolEt()
+        bekleyenBildirimleriGonder()
     }
     override fun onPause() { b.mapView.onPause(); super.onPause() }
     override fun onStop() { b.mapView.onStop(); super.onStop() }
@@ -1319,7 +1628,9 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         seslendirici.kapat()
         isci.shutdownNow()
         trafikIscisi.shutdownNow()
+        bildirimIscisi.shutdown()
         b.root.removeCallbacks(trafikYenileyici)
+        b.root.removeCallbacks(genelBakisBitir)
         veriIscisi.shutdown()
         b.mapView.onDestroy()
         super.onDestroy()

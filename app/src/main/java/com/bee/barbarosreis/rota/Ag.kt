@@ -14,7 +14,11 @@ object Ag {
     /** JSON gövdeli POST isteği. Arka plan iş parçacığında çağrılmalı. */
     fun gonder(adres: String, govde: String): String = istek(adres, govde)
 
-    private fun istek(adres: String, govde: String?): String {
+    /** Form (application/x-www-form-urlencoded) gövdeli POST. Arka planda çağrılmalı. */
+    fun formGonder(adres: String, govde: String): String =
+        istek(adres, govde, "application/x-www-form-urlencoded; charset=UTF-8")
+
+    private fun istek(adres: String, govde: String?, tur: String = "application/json"): String {
         val c = URL(adres).openConnection() as HttpURLConnection
         c.connectTimeout = 10_000
         c.readTimeout = 20_000
@@ -23,7 +27,7 @@ object Ag {
         if (govde != null) {
             c.requestMethod = "POST"
             c.doOutput = true
-            c.setRequestProperty("Content-Type", "application/json")
+            c.setRequestProperty("Content-Type", tur)
             c.outputStream.use { it.write(govde.toByteArray(Charsets.UTF_8)) }
         }
         try {

@@ -20,4 +20,9 @@
     <string name="trafik">Trafik</string>
     <string name="trafik_acik">Trafik: açık</string>
     <string name="trafik_kapali">Trafik: kapalı</string>
+    <string name="rotayi_gor">Rotayı gör</string>
+    <string name="yola_don">Yola dön</string>
+    <string name="bildir_baslik">Haritada hata bildir</string>
+    <string name="bildir_aciklama">Haritayı kaydırıp kırmızı artıyı hatalı yerin üstüne getir.</string>
+    <string name="bu_nokta">Bu nokta</string>
 </resources>
