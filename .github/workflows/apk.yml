@@ -59,7 +59,7 @@ jobs:
       - name: Sürüm sayfasına koy (telefondan indirmek için)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.6.${{ github.run_number }}
-          name: Barbaros Reis 0.6.${{ github.run_number }}
-          body: "0.6: hız sınırı levhası (rotada biliniyorsa) ve aşınca kırmızı hız + sesli uyarı; kavşak önünde şerit okları (altın = kullanılacak şerit) ve son uyarıda \"Sağdaki iki şeridi kullanın\" gibi şerit sözü. İnternette de artık önce Valhalla kullanılır (hız sınırı ve şerit için). 0.5 özellikleri: okunur arayüz, gece haritası, ekran kapalıyken yönlendirme, Ev/İş."
+          tag_name: v0.7.${{ github.run_number }}
+          name: Barbaros Reis 0.7.${{ github.run_number }}
+          body: "0.7: sürüşte ok yola oturtulur (yoldan kaymaz, geri sıçramaz); tünelde GPS kesilince son hızla rota boyunca konum tahmini; bildirimde hız sınırı. 0.6: hız sınırı levhası ve uyarısı, şerit okları. 0.5: okunur arayüz, gece haritası, ekran kapalıyken yönlendirme, Ev/İş."
           files: BarbarosReis-${{ github.run_number }}.apk
