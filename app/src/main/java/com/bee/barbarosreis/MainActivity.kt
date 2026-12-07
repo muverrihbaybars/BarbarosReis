@@ -1012,14 +1012,14 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         satir.visibility = View.VISIBLE
     }
 
-    override fun rotadanCikildi(konum: Location) {
+    override fun rotadanCikildi(konum: com.bee.barbarosreis.nav.Konum) {
         val y = hedef ?: return
         if (hesaplaniyor) return
         hesaplaniyor = true
         seslendirici.konus("Rota yeniden hesaplanıyor.", true)
         b.manevraMetni.text = "Rota yeniden hesaplanıyor…"
-        val bas = Nokta(konum.latitude, konum.longitude)
-        val yon = if (konum.hasBearing() && konum.speed > 3f) konum.bearing else null
+        val bas = Nokta(konum.lat, konum.lon)
+        val yon = if ((konum.hiz ?: 0f) > 3f) konum.yon else null
         val kacin = kapaliBilinen.toList()
         arkaPlanda({ motor.hesapla(bas, y.nokta, yon, kacin) }) { s ->
             hesaplaniyor = false

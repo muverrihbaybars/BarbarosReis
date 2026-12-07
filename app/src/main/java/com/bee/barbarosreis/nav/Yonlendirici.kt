@@ -13,12 +13,41 @@ import kotlin.math.min
  * Rota üzerinde ilerlemeyi izler; ne zaman ne söyleneceğine karar verir,
  * rotadan çıkılınca yeniden hesap ister.
  */
-class Yonlendirici(private val d: Dinleyici) {
+/**
+ * Android'den bağımsız konum: yönlendirme mantığı telefonsuz denenebilsin diye.
+ * hiz m/sn, dogruluk m, yon derece; bilinmiyorsa null.
+ */
+data class Konum(
+    val lat: Double,
+    val lon: Double,
+    val hiz: Float? = null,
+    val dogruluk: Float? = null,
+    val yon: Float? = null,
+    val saglayici: String = "gps",
+    val zaman: Long = 0L,
+    val nanos: Long = 0L,
+) {
+    companion object {
+        fun den(k: Location) = Konum(
+            k.latitude, k.longitude,
+            if (k.hasSpeed()) k.speed else null,
+            if (k.hasAccuracy()) k.accuracy else null,
+            if (k.hasBearing()) k.bearing else null,
+            k.provider ?: "gps", k.time, k.elapsedRealtimeNanos,
+        )
+    }
+}
+
+class Yonlendirici(
+    private val d: Dinleyici,
+    /** Saat (ms, açılıştan beri); denemelerde elle ilerletilir. */
+    private val saat: () -> Long = { SystemClock.elapsedRealtime() },
+) {
 
     interface Dinleyici {
         fun konus(metin: String, acil: Boolean)
         fun ekranGuncelle(durum: Durum)
-        fun rotadanCikildi(konum: Location)
+        fun rotadanCikildi(konum: Konum)
         fun varildi()
     }
 
@@ -43,6 +72,12 @@ class Yonlendirici(private val d: Dinleyici) {
     companion object {
         /** Tünel tahmininden gelen konumların sağlayıcı adı. */
         const val TAHMIN = "tahmin"
+
+        /** Rotanın s. metresinde, rota yönüne bakan konum (Android'siz). */
+        fun rotadaNokta(r: Rota, s: Double, hiz: Float, dogruluk: Float, saglayici: String = "gps"): Konum {
+            val n = r.noktaAt(s)
+            return Konum(n.nokta.lat, n.nokta.lon, hiz, dogruluk, n.yon.toFloat(), saglayici)
+        }
 
         /** Rotanın s. metresinde, rota yönüne bakan bir konum. */
         fun rotadaKonum(r: Rota, s: Double, hiz: Float, dogruluk: Float, saglayici: String): Location {
@@ -118,15 +153,25 @@ class Yonlendirici(private val d: Dinleyici) {
         oturtulmus = null
     }
 
-    fun konumGeldi(k: Location) {
+    fun konumGeldi(k: Location) = konumGeldi(Konum.den(k))
+
+    /** Yola oturtulmuş konum lazım mı (Android Location üretir; denemelerde kapatılır). */
+    var okUret = true
+
+    /** Son konumun rotaya oturtulmuş olup olmadığı (denemeler için). */
+    var oturtuldu = false
+        private set
+
+    fun konumGeldi(k: Konum) {
         oturtulmus = null
+        oturtuldu = false
         val r = rota ?: return
         if (varisSoylendi) return
         val n = r.noktalar.size
-        val tahmin = k.provider == TAHMIN
+        val tahmin = k.saglayici == TAHMIN
 
         // GPS zayıf mı? (Tünel tahmini sürerken söylenmez.)
-        val dogruluk = if (k.hasAccuracy()) k.accuracy.toDouble() else 20.0
+        val dogruluk = k.dogruluk?.toDouble() ?: 20.0
         if (tahmin) {
             zayifGps = 0
         } else if (dogruluk > 50) {
@@ -146,7 +191,7 @@ class Yonlendirici(private val d: Dinleyici) {
         var enT = 0.0
         fun tara(a: Int, b: Int) {
             for (j in a..b) {
-                val iz = Geo.izdusum(k.latitude, k.longitude, r.noktalar[j], r.noktalar[j + 1])
+                val iz = Geo.izdusum(k.lat, k.lon, r.noktalar[j], r.noktalar[j + 1])
                 if (iz.mesafe < enIyi - 0.5) {
                     enIyi = iz.mesafe; enJ = j; enT = iz.oran
                 }
@@ -159,7 +204,7 @@ class Yonlendirici(private val d: Dinleyici) {
         if (enIyi > esik) {
             rotada = false
             if (dogruluk < 60) disarida++
-            val simdi = SystemClock.elapsedRealtime()
+            val simdi = saat()
             if (disarida >= 3 && simdi - sonYenidenHesap > 10_000) {
                 sonYenidenHesap = simdi
                 disarida = 0
@@ -181,21 +226,23 @@ class Yonlendirici(private val d: Dinleyici) {
         // Yola oturtma: yeterince yakınsa ok rotanın üstüne, rota yönünde çizilir
         val oturtEsik = 12.0 + min(dogruluk, 30.0)
         if (enIyi <= oturtEsik || tahmin) {
-            val hizMs = if (k.hasSpeed()) k.speed else 0f
-            oturtulmus = rotadaKonum(r, ilerleme, hizMs, k.accuracy, k.provider ?: "gps").also {
-                it.time = k.time
-                it.elapsedRealtimeNanos = k.elapsedRealtimeNanos
+            oturtuldu = true
+            if (okUret) {
+                oturtulmus = rotadaKonum(r, ilerleme, k.hiz ?: 0f, k.dogruluk ?: 0f, k.saglayici).also {
+                    it.time = k.zaman
+                    it.elapsedRealtimeNanos = k.nanos
+                }
             }
         }
 
         val kalanMesafe = r.toplam - ilerleme
         val kalanSure = kalanSureHesapla(r)
-        val hiz = if (k.hasSpeed()) max(k.speed.toDouble(), 5.0) else 8.0
+        val hiz = k.hiz?.let { max(it.toDouble(), 5.0) } ?: 8.0
 
         // Hız sınırı ve aşım uyarısı
         val sinir = r.hizSiniri(enJ)
         if (sinir != sonSinir) { sonSinir = sinir; asimSoylendi = false; asimSayac = 0 }
-        val kmh = if (k.hasSpeed()) k.speed * 3.6 else 0.0
+        val kmh = (k.hiz ?: 0f) * 3.6
         val asim = !tahmin && sinir > 0 && kmh > sinir + max(5.0, sinir * 0.1)
         if (tahmin) {
             // Tahmini hızla uyarı verilmez

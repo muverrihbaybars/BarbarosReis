@@ -1,8 +1,7 @@
 package com.bee.barbarosreis
 
-import android.app.Application
-import android.location.Location
 import com.bee.barbarosreis.nav.Komutlar
+import com.bee.barbarosreis.nav.Konum
 import com.bee.barbarosreis.nav.Yonlendirici
 import com.bee.barbarosreis.rota.Adim
 import com.bee.barbarosreis.rota.Geo
@@ -12,20 +11,16 @@ import com.bee.barbarosreis.rota.Rota
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowSystemClock
-import java.time.Duration
 
 /**
  * Yönlendirici: gerçek Gümüşova–Düzce rotası boyunca saniyede bir konum verilip
  * hangi cümlelerin söylendiğine bakılır. Ekim 2026'daki "kaybolan son komut" hatası
  * (yavaşlayınca "şimdi dönün" söylenmiyordu) bu denemeyle yakalanırdı.
  */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = Application::class)
 class YonlendiriciTest {
+
+    private var saat = 1_000_000L
+    private fun yonlendirici(d: Dinleyici) = Yonlendirici(d) { saat }.apply { okUret = false }
 
     private fun oku(ad: String) = javaClass.classLoader!!.getResource(ad)!!.readText()
 
@@ -39,7 +34,7 @@ class YonlendiriciTest {
         var sonDurum: Yonlendirici.Durum? = null
         override fun konus(metin: String, acil: Boolean) { sozler.add(Kayit(metin, acil, ilerleme)) }
         override fun ekranGuncelle(durum: Yonlendirici.Durum) { sonDurum = durum }
-        override fun rotadanCikildi(konum: Location) { cikis++ }
+        override fun rotadanCikildi(konum: Konum) { cikis++ }
         override fun varildi() { varis++ }
     }
 
@@ -52,7 +47,7 @@ class YonlendiriciTest {
      */
     private fun sur(r: Rota, hizKmsa: (Double) -> Double): Dinleyici {
         val d = Dinleyici()
-        val y = Yonlendirici(d)
+        val y = yonlendirici(d)
         y.baslat(r, ilk = true)
         val basMesafeler = manevralar(r).map { it.basMesafe }
         var s = 0.0
@@ -61,8 +56,8 @@ class YonlendiriciTest {
             val siradaki = basMesafeler.firstOrNull { it > s + 1 } ?: r.toplam
             val ms = hizKmsa(siradaki - s) / 3.6
             d.ilerleme = s
-            y.konumGeldi(Yonlendirici.rotadaKonum(r, s, ms.toFloat(), 5f, "gps"))
-            ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
+            y.konumGeldi(Yonlendirici.rotadaNokta(r, s, ms.toFloat(), 5f))
+            saat += 1000
             s = (s + ms).coerceAtMost(r.toplam)
             adim++
         }
@@ -161,15 +156,14 @@ class YonlendiriciTest {
     @Test fun rotadanCikincaYenidenHesap() {
         val r = duzRota()
         val d = Dinleyici()
-        val y = Yonlendirici(d)
+        val y = yonlendirici(d)
         y.baslat(r, ilk = false)
-        ShadowSystemClock.advanceBy(Duration.ofSeconds(30))
-        // Rotanın 300 m doğusunda, iyi GPS ile 4 konum
+        saat += 30_000
+        // Rotanın ~300 m doğusunda, iyi GPS ile 4 konum
         repeat(4) {
-            val k = Yonlendirici.rotadaKonum(r, 500.0 + it * 10, 10f, 5f, "gps")
-            k.longitude += 0.0036
-            y.konumGeldi(k)
-            ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
+            val k = Yonlendirici.rotadaNokta(r, 500.0 + it * 10, 10f, 5f)
+            y.konumGeldi(k.copy(lon = k.lon + 0.0036))
+            saat += 1000
         }
         assertEquals(1, d.cikis)
         assertTrue(!y.rotada)
@@ -178,10 +172,10 @@ class YonlendiriciTest {
     @Test fun zayifGpsBirKezSoylenir() {
         val r = duzRota()
         val d = Dinleyici()
-        val y = Yonlendirici(d)
+        val y = yonlendirici(d)
         y.baslat(r, ilk = false)
         repeat(30) {
-            y.konumGeldi(Yonlendirici.rotadaKonum(r, 100.0 + it, 1f, 80f, "gps"))
+            y.konumGeldi(Yonlendirici.rotadaNokta(r, 100.0 + it, 1f, 80f))
         }
         assertEquals(1, d.sozler.count { it.metin == "GPS sinyali zayıf." })
         assertEquals(0, d.cikis)
@@ -190,12 +184,12 @@ class YonlendiriciTest {
     @Test fun tunelTahmindeUyariYok() {
         val r = duzRota(sinir = 50)
         val d = Dinleyici()
-        val y = Yonlendirici(d)
+        val y = yonlendirici(d)
         y.baslat(r, ilk = false)
         repeat(20) {
-            y.konumGeldi(Yonlendirici.rotadaKonum(r, 100.0 + it * 25, 25f, 80f, Yonlendirici.TAHMIN))
+            y.konumGeldi(Yonlendirici.rotadaNokta(r, 100.0 + it * 25, 25f, 80f, Yonlendirici.TAHMIN))
         }
         assertEquals(0, d.sozler.count { it.metin.startsWith("Hız sınırı") || it.metin.startsWith("GPS") })
-        assertTrue(y.oturtulmus != null)
+        assertTrue(y.oturtuldu)
     }
 }
