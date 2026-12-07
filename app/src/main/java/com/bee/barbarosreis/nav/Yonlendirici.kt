@@ -74,7 +74,8 @@ class Yonlendirici(private val d: Dinleyici) {
     private var parca = 0
     private var konusulanlar = IntArray(0)
     private var kalanSureler = DoubleArray(0)
-    private val soylenenAsama = HashMap<Int, Int>()
+    /** Her manevra için en son hangi uzaklık eşiğinde konuşuldu (m; 0 = manevra anı). */
+    private val soylenenEsik = HashMap<Int, Double>()
     private val zincirlenen = HashSet<Int>()
     private val takipSoylenen = HashSet<Int>()
     private var disarida = 0
@@ -90,7 +91,7 @@ class Yonlendirici(private val d: Dinleyici) {
         rota = r
         ilerleme = 0.0
         parca = 0
-        soylenenAsama.clear()
+        soylenenEsik.clear()
         zincirlenen.clear()
         takipSoylenen.clear()
         disarida = 0
@@ -265,11 +266,14 @@ class Yonlendirici(private val d: Dinleyici) {
         val sonAn = max(if (varis) 40.0 else 30.0, hiz * 4.5)
         val asama = if (uzaklik <= sonAn) esikler.size else esikler.indexOfLast { it >= uzaklik }
         if (asama < 0) return
-        val onceki = soylenenAsama[s] ?: -1
-        if (asama <= onceki) return
+        // Eşik sırası değil eşiğin kendisi saklanır: manevraya yaklaşırken hız 70 km/sa'nın
+        // altına inip otoyol/şehir eşik listesi değişse de "şimdi dönün" komutu kaybolmasın.
+        val esikDeger = if (asama == esikler.size) 0.0 else esikler[asama]
+        val onceki = soylenenEsik[s]
+        if (onceki != null && esikDeger >= onceki) return
         if (asama < esikler.size && s in zincirlenen) return
-        soylenenAsama[s] = asama
-        val ilkKez = onceki < 0
+        soylenenEsik[s] = esikDeger
+        val ilkKez = onceki == null
 
         val metin = StringBuilder()
         if (asama == esikler.size) {

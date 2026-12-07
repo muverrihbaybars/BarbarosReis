@@ -4,6 +4,9 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
+/** Sunucu 2xx dışında bir kodla cevap verdi. */
+class SunucuHatasi(val kod: Int) : IOException("Sunucu hatası ($kod)")
+
 object Ag {
     private const val KIMLIK =
         "BarbarosReis/0.2 (kisisel navigasyon; github.com/muverrihbaybars/BarbarosReis)"
@@ -34,7 +37,7 @@ object Ag {
             val kod = c.responseCode
             val akis = if (kod in 200..299) c.inputStream else c.errorStream
             val metin = akis?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
-            if (kod !in 200..299) throw IOException("Sunucu hatası ($kod)")
+            if (kod !in 200..299) throw SunucuHatasi(kod)
             return metin
         } finally {
             c.disconnect()

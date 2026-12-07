@@ -61,5 +61,5 @@ jobs:
         with:
           tag_name: v0.8.${{ github.run_number }}
           name: Barbaros Reis 0.8.${{ github.run_number }}
-          body: "0.8: yatay ekran düzeni (araç tutucusu), sürüşte büyük yazı ve düğmeler, Rotayı gör düğmesi, sürüşte ok aşağıda (ileri yol daha çok görünür), haritada hata bildirme (OpenStreetMap notu). 0.7: sürüşte ok yola oturtulur (yoldan kaymaz, geri sıçramaz); tünelde GPS kesilince son hızla rota boyunca konum tahmini; bildirimde hız sınırı. 0.6: hız sınırı levhası ve uyarısı, şerit okları. 0.5: okunur arayüz, gece haritası, ekran kapalıyken yönlendirme, Ev/İş."
+          body: "0.8 düzeltme (16+): manevraya yaklaşırken yavaşlayınca \"şimdi dönün\" komutunun kaybolması giderildi; sürüş yokken arka planda GPS kapanır; müzik kısılması düzgün geri döner; bildirimde varış trafiğe göre; ilk rota gidiş yönünden. 0.8: yatay ekran düzeni (araç tutucusu), sürüşte büyük yazı ve düğmeler, Rotayı gör düğmesi, sürüşte ok aşağıda (ileri yol daha çok görünür), haritada hata bildirme (OpenStreetMap notu). 0.7: sürüşte ok yola oturtulur (yoldan kaymaz, geri sıçramaz); tünelde GPS kesilince son hızla rota boyunca konum tahmini; bildirimde hız sınırı. 0.6: hız sınırı levhası ve uyarısı, şerit okları. 0.5: okunur arayüz, gece haritası, ekran kapalıyken yönlendirme, Ev/İş."
           files: BarbarosReis-${{ github.run_number }}.apk

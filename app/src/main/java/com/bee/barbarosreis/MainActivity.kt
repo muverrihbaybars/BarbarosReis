@@ -31,6 +31,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.Lifecycle
 import com.bee.barbarosreis.arama.AdresArama
 import com.bee.barbarosreis.arama.Yer
 import com.bee.barbarosreis.databinding.ActivityMainBinding
@@ -112,6 +113,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     private var map: MapLibreMap? = null
     private var takipte = true
     private var konumMotoruCalisiyor = false
+    private var konumIstegi: LocationEngineRequest? = null
     private var yonYukari = true // true: gidiş yönü yukarı, false: kuzey yukarı
 
     private var mod = Mod.SERBEST
@@ -541,12 +543,30 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         lc.isLocationComponentEnabled = true
         lc.renderMode = RenderMode.GPS
         gercekMotor = lc.locationEngine
+        konumIstegi = istek
         takibeGec()
+        konumGuncellemeleriniAc()
+    }
 
-        if (!konumMotoruCalisiyor) {
-            gercekMotor?.requestLocationUpdates(istek, konumDinleyici, Looper.getMainLooper())
-            konumMotoruCalisiyor = true
-        }
+    @SuppressLint("MissingPermission")
+    private fun konumGuncellemeleriniAc() {
+        if (konumMotoruCalisiyor) return
+        val motor = gercekMotor ?: return
+        val istek = konumIstegi ?: return
+        val izin = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+        if (!izin) return
+        motor.requestLocationUpdates(istek, konumDinleyici, Looper.getMainLooper())
+        konumMotoruCalisiyor = true
+    }
+
+    /** Sürüş yokken uygulama arka plana geçince GPS boşuna çalışıp pili bitirmesin. */
+    private fun konumGuncellemeleriniKapat() {
+        if (!konumMotoruCalisiyor) return
+        gercekMotor?.removeLocationUpdates(konumDinleyici)
+        konumMotoruCalisiyor = false
     }
 
     private fun konumIsle(k: Location) {
@@ -733,7 +753,10 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         hedef = y
         hedefiCiz(y)
         yukleniyor(true)
-        arkaPlanda({ motor.hesapla(bas, y.nokta, null) }) { s ->
+        // Araç hareket ediyorsa ilk rota gidiş yönünden başlasın (geri dönüş istemesin)
+        val k = sonKonum
+        val yon = if (k != null && k.hasBearing() && k.hasSpeed() && k.speed > 3f) k.bearing else null
+        arkaPlanda({ motor.hesapla(bas, y.nokta, yon) }) { s ->
             yukleniyor(false)
             s.onSuccess { r -> onizlemeGoster(r) }
                 .onFailure { hata("Rota hesaplanamadı: ${it.message ?: "bağlantı hatası"}") }
@@ -879,6 +902,8 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         b.manevraKart.visibility = View.GONE
         b.aramaKart.visibility = View.VISIBLE
         onizlemeyiKapat()
+        // Varışta arka planda bittiyse GPS'i de kapat
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) konumGuncellemeleriniKapat()
     }
 
     private fun varisSaati(sn: Double): String =
@@ -897,11 +922,12 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         b.yolAdi.visibility = if (durum.yolAdi.isBlank()) View.GONE else View.VISIBLE
         hizSiniriniGoster(durum.hizSiniri, durum.asim)
         seritleriGoster(durum.seritler)
-        bildirimiGuncelle(durum)
         val r = rota
+        if (durum.kalanMesafe <= 0 || r == null) bildirimiGuncelle(durum, 0.0)
         if (durum.kalanMesafe > 0 && r != null) {
             sonIlerleme = (r.toplam - durum.kalanMesafe).coerceAtLeast(0.0)
             val gecikme = RotaTrafigi.kalanGecikme(rotaOlaylari, sonIlerleme)
+            bildirimiGuncelle(durum, gecikme)
             b.altBaslik.text = Komutlar.sureYazi(durum.kalanSure + gecikme)
             b.altBilgi.text = "${Komutlar.mesafeYazi(durum.kalanMesafe)} · varış ${varisSaati(durum.kalanSure + gecikme)}" +
                 trafikEki(gecikme)
@@ -1201,13 +1227,13 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     }
 
     /** Bildirimde sıradaki manevra; sadece yazı değişince yenilenir. */
-    private fun bildirimiGuncelle(d: Yonlendirici.Durum) {
+    private fun bildirimiGuncelle(d: Yonlendirici.Durum, gecikme: Double) {
         val baslik = listOf(d.mesafe, d.komut).filter { it.isNotBlank() }.joinToString(" · ")
         val metin = buildString {
             if (d.hizSiniri > 0) append("Sınır ").append(d.hizSiniri).append(if (d.asim) " ⚠ · " else " · ")
             if (d.yolAdi.isNotBlank()) append(d.yolAdi).append(" · ")
             if (d.kalanMesafe > 0) append("kalan ").append(Komutlar.mesafeYazi(d.kalanMesafe))
-                .append(" · varış ").append(varisSaati(d.kalanSure))
+                .append(" · varış ").append(varisSaati(d.kalanSure + gecikme))
         }
         val anahtar = baslik + metin.substringBefore(" · varış")
         if (anahtar == sonBildirim) return
@@ -1608,7 +1634,11 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
 
     // ---------------------------------------------------------------- Yaşam döngüsü
 
-    override fun onStart() { super.onStart(); b.mapView.onStart() }
+    override fun onStart() {
+        super.onStart()
+        b.mapView.onStart()
+        konumGuncellemeleriniAc()
+    }
     override fun onResume() {
         super.onResume()
         b.mapView.onResume()
@@ -1616,7 +1646,11 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         bekleyenBildirimleriGonder()
     }
     override fun onPause() { b.mapView.onPause(); super.onPause() }
-    override fun onStop() { b.mapView.onStop(); super.onStop() }
+    override fun onStop() {
+        b.mapView.onStop()
+        if (mod != Mod.SURUS) konumGuncellemeleriniKapat()
+        super.onStop()
+    }
     override fun onLowMemory() { super.onLowMemory(); b.mapView.onLowMemory() }
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState); b.mapView.onSaveInstanceState(outState)
@@ -1624,7 +1658,8 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     override fun onDestroy() {
         SurusServisi.durdur(this)
         simulasyon?.dur()
-        if (konumMotoruCalisiyor) gercekMotor?.removeLocationUpdates(konumDinleyici)
+        konumGuncellemeleriniKapat()
+        b.root.removeCallbacks(tunelBekcisi)
         seslendirici.kapat()
         isci.shutdownNow()
         trafikIscisi.shutdownNow()

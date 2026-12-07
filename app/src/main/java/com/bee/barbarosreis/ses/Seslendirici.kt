@@ -29,7 +29,8 @@ class Seslendirici(context: Context, private val hazir: (Boolean) -> Unit) :
 
     private val tts = TextToSpeech(context.applicationContext, this)
     private var calisiyor = false
-    private var bekleyen = 0
+    /** Çalınmayı bekleyen cümleler; hepsi bitince müzik eski sesine döner. */
+    private val bekleyenler = HashSet<String>()
     private var sayac = 0
     var sessiz = false
         set(v) {
@@ -51,10 +52,10 @@ class Seslendirici(context: Context, private val hazir: (Boolean) -> Unit) :
         tts.setSpeechRate(1.0f)
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {}
-            override fun onDone(utteranceId: String?) = bitti()
+            override fun onDone(utteranceId: String?) = bitti(utteranceId)
             @Deprecated("Deprecated in Java")
-            override fun onError(utteranceId: String?) = bitti()
-            override fun onStop(utteranceId: String?, interrupted: Boolean) = bitti()
+            override fun onError(utteranceId: String?) = bitti(utteranceId)
+            override fun onStop(utteranceId: String?, interrupted: Boolean) = bitti(utteranceId)
         })
         calisiyor = true
         hazir(true)
@@ -76,25 +77,29 @@ class Seslendirici(context: Context, private val hazir: (Boolean) -> Unit) :
     }
 
     @Synchronized
-    private fun bitti() {
-        bekleyen = (bekleyen - 1).coerceAtLeast(0)
-        if (bekleyen == 0) ses.abandonAudioFocusRequest(odak)
+    private fun bitti(id: String?) {
+        bekleyenler.remove(id)
+        if (bekleyenler.isEmpty()) ses.abandonAudioFocusRequest(odak)
     }
 
     /** acil = true ise kuyruktaki eski cümleleri silip hemen konuşur. */
     fun konus(metin: String, acil: Boolean = false) {
         if (!calisiyor || sessiz) return
+        val id = "br-${sayac++}"
         synchronized(this) {
-            if (acil) bekleyen = 0
-            bekleyen++
+            // Silinen eski cümlelerin "durdu" haberi yeni cümle çalarken müziği açmasın
+            if (acil) bekleyenler.clear()
+            bekleyenler.add(id)
         }
         ses.requestAudioFocus(odak)
-        tts.speak(
+        val r = tts.speak(
             metin,
             if (acil) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD,
             null,
-            "br-${sayac++}"
+            id
         )
+        // Konuşma başlamadıysa müzik kısık kalmasın
+        if (r == TextToSpeech.ERROR) bitti(id)
     }
 
     fun kapat() {

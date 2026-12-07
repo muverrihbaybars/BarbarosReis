@@ -3,6 +3,7 @@ package com.bee.barbarosreis.harita
 import android.content.Context
 import com.bee.barbarosreis.rota.Ag
 import com.bee.barbarosreis.rota.Nokta
+import com.bee.barbarosreis.rota.SunucuHatasi
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URLEncoder
@@ -100,8 +101,11 @@ class HataBildirimi(context: Context) {
         for (i in 0 until a.length()) {
             val o = a.getJSONObject(i)
             val n = Nokta(o.getDouble("lat"), o.getDouble("lon"))
-            val ok = runCatching { tekGonder(n, o.optString("baslik"), o.getString("metin")) }.isSuccess
-            if (ok) giden++ else kalan.put(o)
+            val s = runCatching { tekGonder(n, o.optString("baslik"), o.getString("metin")) }
+            val e = s.exceptionOrNull()
+            // Sunucu kalıcı olarak reddettiyse (ör. 400, 403) sonsuza dek denenmesin
+            val kalici = e is SunucuHatasi && e.kod in 400..499 && e.kod != 408 && e.kod != 429
+            if (s.isSuccess) giden++ else if (!kalici) kalan.put(o)
         }
         ayar.edit().putString("bekleyen", kalan.toString()).apply()
         return giden
