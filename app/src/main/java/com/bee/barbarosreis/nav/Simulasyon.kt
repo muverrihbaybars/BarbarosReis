@@ -10,7 +10,7 @@ import com.bee.barbarosreis.rota.Rota
  * sesli komutları evde dinlemek için.
  *
  * Kipler: 50, 90, 150 km/sa (gerçek zamanlı) ve "Hızlı": sesli komutların söylendiği
- * kısa bölgelerde (500 m, 200 m, dönüş anı) 50 km/sa, aralarında 15 kat hızlı gider;
+ * kısa bölgelerde (500 m, 200 m, dönüş anı) yavaş, aralarında 20 kat hızlı gider;
  * böylece hiçbir komut kaçmaz ama uzun düzlükler beklenmez.
  */
 class Simulasyon(private val rota: Rota, private val konumVer: (Location) -> Unit) {
@@ -18,12 +18,14 @@ class Simulasyon(private val rota: Rota, private val konumVer: (Location) -> Uni
     companion object {
         /** Hızlı kipte bildirilen hız (km/sa): şehir eşikleri (500 / 200 m) kullanılsın. */
         const val HIZLI_KMSA = 50
-        const val KAT = 15
+        const val KAT = 20
+        /** Komut bölgelerinde saniyede gidilen yol: ~3 sn'de cümle biter. */
+        const val BOLGE_HIZI = 28.0
         /**
          * Sesli komutların söylendiği yerler (manevradan önce m): 500 m, 200 m ve "şimdi".
          * Bu bölgelerde gerçek hızla gidilir, aralarında hızlı.
          */
-        private val BOLGELER = listOf(520.0 to 460.0, 220.0 to 160.0, 90.0 to -60.0)
+        private val BOLGELER = listOf(520.0 to 440.0, 220.0 to 140.0, 75.0 to -20.0)
 
         /**
          * Hızlı kipte bir saniyelik ilerleme sonrası yeni konum (m).
@@ -36,7 +38,7 @@ class Simulasyon(private val rota: Rota, private val konumVer: (Location) -> Uni
                 for ((once, sonra) in BOLGELER) {
                     val bas = m - once
                     val bit = m - sonra
-                    if (yol >= bas && yol < bit) return (yol + normal).coerceAtMost(toplam)
+                    if (yol >= bas && yol < bit) return (yol + BOLGE_HIZI).coerceAtMost(toplam)
                     if (bas > yol && bas < sonrakiBas) sonrakiBas = bas
                 }
             }
