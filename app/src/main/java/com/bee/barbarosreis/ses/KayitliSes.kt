@@ -21,7 +21,7 @@ import java.util.concurrent.LinkedBlockingQueue
 import kotlin.math.sqrt
 
 /**
- * Kayıtlı insancıl ses (yazgı-tts-1, kadın 1): sabit komutlar assets/ses/*.ogg'dan çalınır,
+ * Kayıtlı insancıl ses (yazgı-tts-1, kadın 1): sabit komutlar assets/ses klasöründeki ogg dosyalarından'dan çalınır,
  * kayıtta olmayan kısımlar (yol adları) [sentez] ile telefonun sesinden alınıp araya eklenir.
  * Hepsi tek bir AudioTrack'e yazılır; böylece cümle tek parça, aynı ses düzeyinde duyulur.
  */
