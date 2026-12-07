@@ -1,0 +1,34 @@
+name: Rota cevabı denemesi
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ '.github/workflows/rota-denemesi.yml' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dene:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Valhalla (FOSSGIS) — hız sınırı ve şerit
+        run: |
+          set -x
+          for r in "40.8560,30.9400;40.8400,31.1600" "40.7660,29.9400;40.7800,30.4000" "41.0400,28.9900;41.0700,29.0300"; do
+            a=${r%;*}; b=${r#*;}
+            ad=$(echo "$r" | tr ',;.' '___')
+            curl -s -m 60 -X POST https://valhalla1.openstreetmap.de/route -H 'Content-Type: application/json' \
+              -d "{\"locations\":[{\"lat\":${a%,*},\"lon\":${a#*,}},{\"lat\":${b%,*},\"lon\":${b#*,}}],\"costing\":\"auto\",\"format\":\"osrm\",\"shape_format\":\"polyline6\",\"directions_options\":{\"units\":\"kilometers\"},\"filters\":{\"action\":\"include\",\"attributes\":[\"shape_attributes.speed_limit\"]}}" \
+              -o "valhalla_$ad.json"
+            sleep 2
+            curl -s -m 60 "https://routing.openstreetmap.de/routed-car/route/v1/driving/${a#*,},${a%,*};${b#*,},${b%,*}?overview=full&geometries=polyline6&steps=true" -o "osrm_$ad.json"
+          done
+          ls -la
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: deneme
+          name: Deneme cevapları (geliştirme için)
+          prerelease: true
+          files: "*.json"
