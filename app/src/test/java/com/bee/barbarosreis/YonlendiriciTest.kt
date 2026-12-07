@@ -2,6 +2,7 @@ package com.bee.barbarosreis
 
 import com.bee.barbarosreis.nav.Komutlar
 import com.bee.barbarosreis.nav.Konum
+import com.bee.barbarosreis.nav.Simulasyon
 import com.bee.barbarosreis.nav.Yonlendirici
 import com.bee.barbarosreis.rota.Adim
 import com.bee.barbarosreis.rota.Geo
@@ -79,6 +80,29 @@ class YonlendiriciTest {
         assertTrue("$ad — söylenmeyen manevra: $eksik", eksik.isEmpty())
         assertEquals("$ad — varış bir kez", 1, d.varis)
         assertEquals("$ad — rotadayken yeniden hesap istenmemeli", 0, d.cikis)
+    }
+
+    /** Deneme sürüşünün "Hızlı" kipi: boş yolu atlar ama hiçbir komutu kaçırmaz. */
+    @Test fun hizliDenemeHerKomut() {
+        val r = OsrmCozucu.coz(oku("valhalla_gumusova_duzce.json"))
+        val d = Dinleyici()
+        val y = yonlendirici(d)
+        y.baslat(r, ilk = true)
+        val man = r.adimlar.drop(1).map { it.basMesafe }.sorted()
+        val ms = (Simulasyon.HIZLI_KMSA / 3.6).toFloat()
+        var s = 0.0
+        var saniye = 0
+        while (d.varis == 0 && saniye < 20_000) {
+            d.ilerleme = s
+            y.konumGeldi(Yonlendirici.rotadaNokta(r, s, ms, 5f))
+            saat += 1000
+            s = Simulasyon.hizliAdim(s, r.toplam, man)
+            saniye++
+        }
+        herManevraSoylendi(r, d, "Hızlı deneme")
+        val gercek150 = r.toplam / (150 / 3.6)
+        println("Hızlı deneme: ${(r.toplam / 1000).toInt()} km, $saniye sn (150 km/sa ile ${gercek150.toInt()} sn)")
+        assertTrue("Hızlı kip 150 km/sa'dan kısa sürmeli", saniye < gercek150)
     }
 
     @Test fun sehirHizindaHerKomut() {

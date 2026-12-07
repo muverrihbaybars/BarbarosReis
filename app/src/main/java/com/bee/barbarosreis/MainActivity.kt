@@ -318,7 +318,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             val s = simulasyon
             if (s != null) {
                 val h = s.hiziDegistir()
-                b.denemeDugmesi.text = getString(R.string.deneme_hiz, h)
+                b.denemeDugmesi.text = h
             } else {
                 surusuBaslat(deneme = true)
             }
@@ -909,7 +909,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             val s = Simulasyon(r) { k -> konumIsle(k) }
             simulasyon = s
             b.denemeDugmesi.visibility = View.VISIBLE
-            b.denemeDugmesi.text = getString(R.string.deneme_hiz, s.hizKmsa)
+            b.denemeDugmesi.text = s.etiket
             s.basla()
         } else {
             b.denemeDugmesi.visibility = View.GONE
