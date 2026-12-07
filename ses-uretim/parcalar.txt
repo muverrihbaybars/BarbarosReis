@@ -1,0 +1,495 @@
+10 metre sonra	10 metre sonra,
+20 metre sonra	20 metre sonra,
+30 metre sonra	30 metre sonra,
+40 metre sonra	40 metre sonra,
+50 metre sonra	50 metre sonra,
+60 metre sonra	60 metre sonra,
+70 metre sonra	70 metre sonra,
+80 metre sonra	80 metre sonra,
+90 metre sonra	90 metre sonra,
+100 metre sonra	100 metre sonra,
+150 metre sonra	150 metre sonra,
+200 metre sonra	200 metre sonra,
+250 metre sonra	250 metre sonra,
+300 metre sonra	300 metre sonra,
+350 metre sonra	350 metre sonra,
+400 metre sonra	400 metre sonra,
+450 metre sonra	450 metre sonra,
+500 metre sonra	500 metre sonra,
+550 metre sonra	550 metre sonra,
+600 metre sonra	600 metre sonra,
+650 metre sonra	650 metre sonra,
+700 metre sonra	700 metre sonra,
+750 metre sonra	750 metre sonra,
+800 metre sonra	800 metre sonra,
+850 metre sonra	850 metre sonra,
+900 metre sonra	900 metre sonra,
+950 metre sonra	950 metre sonra,
+1 kilometre sonra	1 kilometre sonra,
+1 buçuk kilometre sonra	1 buçuk kilometre sonra,
+2 kilometre sonra	2 kilometre sonra,
+2 buçuk kilometre sonra	2 buçuk kilometre sonra,
+3 kilometre sonra	3 kilometre sonra,
+3 buçuk kilometre sonra	3 buçuk kilometre sonra,
+4 kilometre sonra	4 kilometre sonra,
+4 buçuk kilometre sonra	4 buçuk kilometre sonra,
+5 kilometre sonra	5 kilometre sonra,
+5 buçuk kilometre sonra	5 buçuk kilometre sonra,
+6 kilometre sonra	6 kilometre sonra,
+6 buçuk kilometre sonra	6 buçuk kilometre sonra,
+7 kilometre sonra	7 kilometre sonra,
+7 buçuk kilometre sonra	7 buçuk kilometre sonra,
+8 kilometre sonra	8 kilometre sonra,
+8 buçuk kilometre sonra	8 buçuk kilometre sonra,
+9 kilometre sonra	9 kilometre sonra,
+9 buçuk kilometre sonra	9 buçuk kilometre sonra,
+3 kilometre boyunca yolu takip edin.	3 kilometre boyunca yolu takip edin.
+3 buçuk kilometre boyunca yolu takip edin.	3 buçuk kilometre boyunca yolu takip edin.
+4 kilometre boyunca yolu takip edin.	4 kilometre boyunca yolu takip edin.
+4 buçuk kilometre boyunca yolu takip edin.	4 buçuk kilometre boyunca yolu takip edin.
+5 kilometre boyunca yolu takip edin.	5 kilometre boyunca yolu takip edin.
+5 buçuk kilometre boyunca yolu takip edin.	5 buçuk kilometre boyunca yolu takip edin.
+6 kilometre boyunca yolu takip edin.	6 kilometre boyunca yolu takip edin.
+6 buçuk kilometre boyunca yolu takip edin.	6 buçuk kilometre boyunca yolu takip edin.
+7 kilometre boyunca yolu takip edin.	7 kilometre boyunca yolu takip edin.
+7 buçuk kilometre boyunca yolu takip edin.	7 buçuk kilometre boyunca yolu takip edin.
+8 kilometre boyunca yolu takip edin.	8 kilometre boyunca yolu takip edin.
+8 buçuk kilometre boyunca yolu takip edin.	8 buçuk kilometre boyunca yolu takip edin.
+9 kilometre boyunca yolu takip edin.	9 kilometre boyunca yolu takip edin.
+9 buçuk kilometre boyunca yolu takip edin.	9 buçuk kilometre boyunca yolu takip edin.
+10 kilometre boyunca yolu takip edin.	10 kilometre boyunca yolu takip edin.
+11 kilometre boyunca yolu takip edin.	11 kilometre boyunca yolu takip edin.
+12 kilometre boyunca yolu takip edin.	12 kilometre boyunca yolu takip edin.
+13 kilometre boyunca yolu takip edin.	13 kilometre boyunca yolu takip edin.
+14 kilometre boyunca yolu takip edin.	14 kilometre boyunca yolu takip edin.
+15 kilometre boyunca yolu takip edin.	15 kilometre boyunca yolu takip edin.
+16 kilometre boyunca yolu takip edin.	16 kilometre boyunca yolu takip edin.
+17 kilometre boyunca yolu takip edin.	17 kilometre boyunca yolu takip edin.
+18 kilometre boyunca yolu takip edin.	18 kilometre boyunca yolu takip edin.
+19 kilometre boyunca yolu takip edin.	19 kilometre boyunca yolu takip edin.
+20 kilometre boyunca yolu takip edin.	20 kilometre boyunca yolu takip edin.
+21 kilometre boyunca yolu takip edin.	21 kilometre boyunca yolu takip edin.
+22 kilometre boyunca yolu takip edin.	22 kilometre boyunca yolu takip edin.
+23 kilometre boyunca yolu takip edin.	23 kilometre boyunca yolu takip edin.
+24 kilometre boyunca yolu takip edin.	24 kilometre boyunca yolu takip edin.
+25 kilometre boyunca yolu takip edin.	25 kilometre boyunca yolu takip edin.
+26 kilometre boyunca yolu takip edin.	26 kilometre boyunca yolu takip edin.
+27 kilometre boyunca yolu takip edin.	27 kilometre boyunca yolu takip edin.
+28 kilometre boyunca yolu takip edin.	28 kilometre boyunca yolu takip edin.
+29 kilometre boyunca yolu takip edin.	29 kilometre boyunca yolu takip edin.
+30 kilometre boyunca yolu takip edin.	30 kilometre boyunca yolu takip edin.
+31 kilometre boyunca yolu takip edin.	31 kilometre boyunca yolu takip edin.
+32 kilometre boyunca yolu takip edin.	32 kilometre boyunca yolu takip edin.
+33 kilometre boyunca yolu takip edin.	33 kilometre boyunca yolu takip edin.
+34 kilometre boyunca yolu takip edin.	34 kilometre boyunca yolu takip edin.
+35 kilometre boyunca yolu takip edin.	35 kilometre boyunca yolu takip edin.
+36 kilometre boyunca yolu takip edin.	36 kilometre boyunca yolu takip edin.
+37 kilometre boyunca yolu takip edin.	37 kilometre boyunca yolu takip edin.
+38 kilometre boyunca yolu takip edin.	38 kilometre boyunca yolu takip edin.
+39 kilometre boyunca yolu takip edin.	39 kilometre boyunca yolu takip edin.
+40 kilometre boyunca yolu takip edin.	40 kilometre boyunca yolu takip edin.
+41 kilometre boyunca yolu takip edin.	41 kilometre boyunca yolu takip edin.
+42 kilometre boyunca yolu takip edin.	42 kilometre boyunca yolu takip edin.
+43 kilometre boyunca yolu takip edin.	43 kilometre boyunca yolu takip edin.
+44 kilometre boyunca yolu takip edin.	44 kilometre boyunca yolu takip edin.
+45 kilometre boyunca yolu takip edin.	45 kilometre boyunca yolu takip edin.
+46 kilometre boyunca yolu takip edin.	46 kilometre boyunca yolu takip edin.
+47 kilometre boyunca yolu takip edin.	47 kilometre boyunca yolu takip edin.
+48 kilometre boyunca yolu takip edin.	48 kilometre boyunca yolu takip edin.
+49 kilometre boyunca yolu takip edin.	49 kilometre boyunca yolu takip edin.
+50 kilometre boyunca yolu takip edin.	50 kilometre boyunca yolu takip edin.
+51 kilometre boyunca yolu takip edin.	51 kilometre boyunca yolu takip edin.
+52 kilometre boyunca yolu takip edin.	52 kilometre boyunca yolu takip edin.
+53 kilometre boyunca yolu takip edin.	53 kilometre boyunca yolu takip edin.
+54 kilometre boyunca yolu takip edin.	54 kilometre boyunca yolu takip edin.
+55 kilometre boyunca yolu takip edin.	55 kilometre boyunca yolu takip edin.
+56 kilometre boyunca yolu takip edin.	56 kilometre boyunca yolu takip edin.
+57 kilometre boyunca yolu takip edin.	57 kilometre boyunca yolu takip edin.
+58 kilometre boyunca yolu takip edin.	58 kilometre boyunca yolu takip edin.
+59 kilometre boyunca yolu takip edin.	59 kilometre boyunca yolu takip edin.
+60 kilometre boyunca yolu takip edin.	60 kilometre boyunca yolu takip edin.
+65 kilometre boyunca yolu takip edin.	65 kilometre boyunca yolu takip edin.
+70 kilometre boyunca yolu takip edin.	70 kilometre boyunca yolu takip edin.
+75 kilometre boyunca yolu takip edin.	75 kilometre boyunca yolu takip edin.
+80 kilometre boyunca yolu takip edin.	80 kilometre boyunca yolu takip edin.
+85 kilometre boyunca yolu takip edin.	85 kilometre boyunca yolu takip edin.
+90 kilometre boyunca yolu takip edin.	90 kilometre boyunca yolu takip edin.
+95 kilometre boyunca yolu takip edin.	95 kilometre boyunca yolu takip edin.
+100 kilometre boyunca yolu takip edin.	100 kilometre boyunca yolu takip edin.
+110 kilometre boyunca yolu takip edin.	110 kilometre boyunca yolu takip edin.
+120 kilometre boyunca yolu takip edin.	120 kilometre boyunca yolu takip edin.
+130 kilometre boyunca yolu takip edin.	130 kilometre boyunca yolu takip edin.
+140 kilometre boyunca yolu takip edin.	140 kilometre boyunca yolu takip edin.
+150 kilometre boyunca yolu takip edin.	150 kilometre boyunca yolu takip edin.
+160 kilometre boyunca yolu takip edin.	160 kilometre boyunca yolu takip edin.
+170 kilometre boyunca yolu takip edin.	170 kilometre boyunca yolu takip edin.
+180 kilometre boyunca yolu takip edin.	180 kilometre boyunca yolu takip edin.
+190 kilometre boyunca yolu takip edin.	190 kilometre boyunca yolu takip edin.
+200 kilometre boyunca yolu takip edin.	200 kilometre boyunca yolu takip edin.
+210 kilometre boyunca yolu takip edin.	210 kilometre boyunca yolu takip edin.
+220 kilometre boyunca yolu takip edin.	220 kilometre boyunca yolu takip edin.
+230 kilometre boyunca yolu takip edin.	230 kilometre boyunca yolu takip edin.
+240 kilometre boyunca yolu takip edin.	240 kilometre boyunca yolu takip edin.
+250 kilometre boyunca yolu takip edin.	250 kilometre boyunca yolu takip edin.
+260 kilometre boyunca yolu takip edin.	260 kilometre boyunca yolu takip edin.
+270 kilometre boyunca yolu takip edin.	270 kilometre boyunca yolu takip edin.
+280 kilometre boyunca yolu takip edin.	280 kilometre boyunca yolu takip edin.
+290 kilometre boyunca yolu takip edin.	290 kilometre boyunca yolu takip edin.
+300 kilometre boyunca yolu takip edin.	300 kilometre boyunca yolu takip edin.
+310 kilometre boyunca yolu takip edin.	310 kilometre boyunca yolu takip edin.
+320 kilometre boyunca yolu takip edin.	320 kilometre boyunca yolu takip edin.
+330 kilometre boyunca yolu takip edin.	330 kilometre boyunca yolu takip edin.
+340 kilometre boyunca yolu takip edin.	340 kilometre boyunca yolu takip edin.
+350 kilometre boyunca yolu takip edin.	350 kilometre boyunca yolu takip edin.
+360 kilometre boyunca yolu takip edin.	360 kilometre boyunca yolu takip edin.
+370 kilometre boyunca yolu takip edin.	370 kilometre boyunca yolu takip edin.
+380 kilometre boyunca yolu takip edin.	380 kilometre boyunca yolu takip edin.
+390 kilometre boyunca yolu takip edin.	390 kilometre boyunca yolu takip edin.
+400 kilometre boyunca yolu takip edin.	400 kilometre boyunca yolu takip edin.
+410 kilometre boyunca yolu takip edin.	410 kilometre boyunca yolu takip edin.
+420 kilometre boyunca yolu takip edin.	420 kilometre boyunca yolu takip edin.
+430 kilometre boyunca yolu takip edin.	430 kilometre boyunca yolu takip edin.
+440 kilometre boyunca yolu takip edin.	440 kilometre boyunca yolu takip edin.
+450 kilometre boyunca yolu takip edin.	450 kilometre boyunca yolu takip edin.
+460 kilometre boyunca yolu takip edin.	460 kilometre boyunca yolu takip edin.
+470 kilometre boyunca yolu takip edin.	470 kilometre boyunca yolu takip edin.
+480 kilometre boyunca yolu takip edin.	480 kilometre boyunca yolu takip edin.
+490 kilometre boyunca yolu takip edin.	490 kilometre boyunca yolu takip edin.
+500 kilometre boyunca yolu takip edin.	500 kilometre boyunca yolu takip edin.
+Hedefiniz sağda.	Hedefiniz sağda.
+Hedefiniz solda.	Hedefiniz solda.
+Hedefinize ulaştınız.	Hedefinize ulaştınız.
+hedefinize ulaşacaksınız.	Hedefinize ulaşacaksınız.
+Dönel kavşağa girin.	Dönel kavşağa girin.
+Yol ayrımında sağdan devam edin.	Yol ayrımında sağdan devam edin.
+Yol ayrımında soldan devam edin.	Yol ayrımında soldan devam edin.
+Ana yola katılın.	Ana yola katılın.
+Sağdaki bağlantı yoluna girin.	Sağdaki bağlantı yoluna girin.
+Soldaki bağlantı yoluna girin.	Soldaki bağlantı yoluna girin.
+Bağlantı yoluna girin.	Bağlantı yoluna girin.
+Soldaki çıkıştan ayrılın.	Soldaki çıkıştan ayrılın.
+Sağdaki çıkıştan ayrılın.	Sağdaki çıkıştan ayrılın.
+Çıkıştan ayrılın.	Çıkıştan ayrılın.
+Yolun sonunda sağa dönün.	Yolun sonunda sağa dönün.
+Yolun sonunda sola dönün.	Yolun sonunda sola dönün.
+U dönüşü yapın.	U dönüşü yapın.
+Hafif sağdan devam edin.	Hafif sağdan devam edin.
+Hafif soldan devam edin.	Hafif soldan devam edin.
+Sağa dönün.	Sağa dönün.
+Sola dönün.	Sola dönün.
+Hafif sağa dönün.	Hafif sağa dönün.
+Hafif sola dönün.	Hafif sola dönün.
+Keskin sağa dönün.	Keskin sağa dönün.
+Keskin sola dönün.	Keskin sola dönün.
+Dönel kavşaktan birinci çıkışı alın.	Dönel kavşaktan birinci çıkışı alın.
+Dönel kavşaktan ikinci çıkışı alın.	Dönel kavşaktan ikinci çıkışı alın.
+Dönel kavşaktan üçüncü çıkışı alın.	Dönel kavşaktan üçüncü çıkışı alın.
+Dönel kavşaktan dördüncü çıkışı alın.	Dönel kavşaktan dördüncü çıkışı alın.
+Dönel kavşaktan beşinci çıkışı alın.	Dönel kavşaktan beşinci çıkışı alın.
+Dönel kavşaktan altıncı çıkışı alın.	Dönel kavşaktan altıncı çıkışı alın.
+Dönel kavşaktan yedinci çıkışı alın.	Dönel kavşaktan yedinci çıkışı alın.
+Dönel kavşaktan sekizinci çıkışı alın.	Dönel kavşaktan sekizinci çıkışı alın.
+Dönel kavşaktan dokuzuncu çıkışı alın.	Dönel kavşaktan dokuzuncu çıkışı alın.
+Hemen ardından	Hemen ardından,
+Sol şeridi kullanın.	Sol şeridi kullanın.
+Sağ şeridi kullanın.	Sağ şeridi kullanın.
+Orta şeridi kullanın.	Orta şeridi kullanın.
+Soldaki iki şeridi kullanın.	Soldaki iki şeridi kullanın.
+Sağdaki iki şeridi kullanın.	Sağdaki iki şeridi kullanın.
+Soldaki üç şeridi kullanın.	Soldaki üç şeridi kullanın.
+Sağdaki üç şeridi kullanın.	Sağdaki üç şeridi kullanın.
+Soldaki dört şeridi kullanın.	Soldaki dört şeridi kullanın.
+Sağdaki dört şeridi kullanın.	Sağdaki dört şeridi kullanın.
+GPS sinyali zayıf.	GPS sinyali zayıf.
+Rota yeniden hesaplanıyor.	Rota yeniden hesaplanıyor.
+Yolculuk başlıyor.	Yolculuk başlıyor.
+Hız sınırı 5.	Hız sınırı 5.
+Hız sınırı 10.	Hız sınırı 10.
+Hız sınırı 15.	Hız sınırı 15.
+Hız sınırı 20.	Hız sınırı 20.
+Hız sınırı 25.	Hız sınırı 25.
+Hız sınırı 30.	Hız sınırı 30.
+Hız sınırı 35.	Hız sınırı 35.
+Hız sınırı 40.	Hız sınırı 40.
+Hız sınırı 45.	Hız sınırı 45.
+Hız sınırı 50.	Hız sınırı 50.
+Hız sınırı 55.	Hız sınırı 55.
+Hız sınırı 60.	Hız sınırı 60.
+Hız sınırı 65.	Hız sınırı 65.
+Hız sınırı 70.	Hız sınırı 70.
+Hız sınırı 75.	Hız sınırı 75.
+Hız sınırı 80.	Hız sınırı 80.
+Hız sınırı 85.	Hız sınırı 85.
+Hız sınırı 90.	Hız sınırı 90.
+Hız sınırı 95.	Hız sınırı 95.
+Hız sınırı 100.	Hız sınırı 100.
+Hız sınırı 105.	Hız sınırı 105.
+Hız sınırı 110.	Hız sınırı 110.
+Hız sınırı 115.	Hız sınırı 115.
+Hız sınırı 120.	Hız sınırı 120.
+Hız sınırı 125.	Hız sınırı 125.
+Hız sınırı 130.	Hız sınırı 130.
+Hız sınırı 135.	Hız sınırı 135.
+Hız sınırı 140.	Hız sınırı 140.
+Hız sınırı 145.	Hız sınırı 145.
+Hız sınırı 150.	Hız sınırı 150.
+Varış yaklaşık 1 dakika.	Varış yaklaşık 1 dakika.
+Varış yaklaşık 2 dakika.	Varış yaklaşık 2 dakika.
+Varış yaklaşık 3 dakika.	Varış yaklaşık 3 dakika.
+Varış yaklaşık 4 dakika.	Varış yaklaşık 4 dakika.
+Varış yaklaşık 5 dakika.	Varış yaklaşık 5 dakika.
+Varış yaklaşık 6 dakika.	Varış yaklaşık 6 dakika.
+Varış yaklaşık 7 dakika.	Varış yaklaşık 7 dakika.
+Varış yaklaşık 8 dakika.	Varış yaklaşık 8 dakika.
+Varış yaklaşık 9 dakika.	Varış yaklaşık 9 dakika.
+Varış yaklaşık 10 dakika.	Varış yaklaşık 10 dakika.
+Varış yaklaşık 11 dakika.	Varış yaklaşık 11 dakika.
+Varış yaklaşık 12 dakika.	Varış yaklaşık 12 dakika.
+Varış yaklaşık 13 dakika.	Varış yaklaşık 13 dakika.
+Varış yaklaşık 14 dakika.	Varış yaklaşık 14 dakika.
+Varış yaklaşık 15 dakika.	Varış yaklaşık 15 dakika.
+Varış yaklaşık 16 dakika.	Varış yaklaşık 16 dakika.
+Varış yaklaşık 17 dakika.	Varış yaklaşık 17 dakika.
+Varış yaklaşık 18 dakika.	Varış yaklaşık 18 dakika.
+Varış yaklaşık 19 dakika.	Varış yaklaşık 19 dakika.
+Varış yaklaşık 20 dakika.	Varış yaklaşık 20 dakika.
+Varış yaklaşık 21 dakika.	Varış yaklaşık 21 dakika.
+Varış yaklaşık 22 dakika.	Varış yaklaşık 22 dakika.
+Varış yaklaşık 23 dakika.	Varış yaklaşık 23 dakika.
+Varış yaklaşık 24 dakika.	Varış yaklaşık 24 dakika.
+Varış yaklaşık 25 dakika.	Varış yaklaşık 25 dakika.
+Varış yaklaşık 26 dakika.	Varış yaklaşık 26 dakika.
+Varış yaklaşık 27 dakika.	Varış yaklaşık 27 dakika.
+Varış yaklaşık 28 dakika.	Varış yaklaşık 28 dakika.
+Varış yaklaşık 29 dakika.	Varış yaklaşık 29 dakika.
+Varış yaklaşık 30 dakika.	Varış yaklaşık 30 dakika.
+Varış yaklaşık 31 dakika.	Varış yaklaşık 31 dakika.
+Varış yaklaşık 32 dakika.	Varış yaklaşık 32 dakika.
+Varış yaklaşık 33 dakika.	Varış yaklaşık 33 dakika.
+Varış yaklaşık 34 dakika.	Varış yaklaşık 34 dakika.
+Varış yaklaşık 35 dakika.	Varış yaklaşık 35 dakika.
+Varış yaklaşık 36 dakika.	Varış yaklaşık 36 dakika.
+Varış yaklaşık 37 dakika.	Varış yaklaşık 37 dakika.
+Varış yaklaşık 38 dakika.	Varış yaklaşık 38 dakika.
+Varış yaklaşık 39 dakika.	Varış yaklaşık 39 dakika.
+Varış yaklaşık 40 dakika.	Varış yaklaşık 40 dakika.
+Varış yaklaşık 41 dakika.	Varış yaklaşık 41 dakika.
+Varış yaklaşık 42 dakika.	Varış yaklaşık 42 dakika.
+Varış yaklaşık 43 dakika.	Varış yaklaşık 43 dakika.
+Varış yaklaşık 44 dakika.	Varış yaklaşık 44 dakika.
+Varış yaklaşık 45 dakika.	Varış yaklaşık 45 dakika.
+Varış yaklaşık 46 dakika.	Varış yaklaşık 46 dakika.
+Varış yaklaşık 47 dakika.	Varış yaklaşık 47 dakika.
+Varış yaklaşık 48 dakika.	Varış yaklaşık 48 dakika.
+Varış yaklaşık 49 dakika.	Varış yaklaşık 49 dakika.
+Varış yaklaşık 50 dakika.	Varış yaklaşık 50 dakika.
+Varış yaklaşık 51 dakika.	Varış yaklaşık 51 dakika.
+Varış yaklaşık 52 dakika.	Varış yaklaşık 52 dakika.
+Varış yaklaşık 53 dakika.	Varış yaklaşık 53 dakika.
+Varış yaklaşık 54 dakika.	Varış yaklaşık 54 dakika.
+Varış yaklaşık 55 dakika.	Varış yaklaşık 55 dakika.
+Varış yaklaşık 56 dakika.	Varış yaklaşık 56 dakika.
+Varış yaklaşık 57 dakika.	Varış yaklaşık 57 dakika.
+Varış yaklaşık 58 dakika.	Varış yaklaşık 58 dakika.
+Varış yaklaşık 59 dakika.	Varış yaklaşık 59 dakika.
+Varış yaklaşık 1 saat.	Varış yaklaşık 1 saat.
+Varış yaklaşık 1 saat 5 dakika.	Varış yaklaşık 1 saat 5 dakika.
+Varış yaklaşık 1 saat 10 dakika.	Varış yaklaşık 1 saat 10 dakika.
+Varış yaklaşık 1 saat 15 dakika.	Varış yaklaşık 1 saat 15 dakika.
+Varış yaklaşık 1 saat 20 dakika.	Varış yaklaşık 1 saat 20 dakika.
+Varış yaklaşık 1 saat 25 dakika.	Varış yaklaşık 1 saat 25 dakika.
+Varış yaklaşık 1 saat 30 dakika.	Varış yaklaşık 1 saat 30 dakika.
+Varış yaklaşık 1 saat 35 dakika.	Varış yaklaşık 1 saat 35 dakika.
+Varış yaklaşık 1 saat 40 dakika.	Varış yaklaşık 1 saat 40 dakika.
+Varış yaklaşık 1 saat 45 dakika.	Varış yaklaşık 1 saat 45 dakika.
+Varış yaklaşık 1 saat 50 dakika.	Varış yaklaşık 1 saat 50 dakika.
+Varış yaklaşık 1 saat 55 dakika.	Varış yaklaşık 1 saat 55 dakika.
+Varış yaklaşık 2 saat.	Varış yaklaşık 2 saat.
+Varış yaklaşık 2 saat 5 dakika.	Varış yaklaşık 2 saat 5 dakika.
+Varış yaklaşık 2 saat 10 dakika.	Varış yaklaşık 2 saat 10 dakika.
+Varış yaklaşık 2 saat 15 dakika.	Varış yaklaşık 2 saat 15 dakika.
+Varış yaklaşık 2 saat 20 dakika.	Varış yaklaşık 2 saat 20 dakika.
+Varış yaklaşık 2 saat 25 dakika.	Varış yaklaşık 2 saat 25 dakika.
+Varış yaklaşık 2 saat 30 dakika.	Varış yaklaşık 2 saat 30 dakika.
+Varış yaklaşık 2 saat 35 dakika.	Varış yaklaşık 2 saat 35 dakika.
+Varış yaklaşık 2 saat 40 dakika.	Varış yaklaşık 2 saat 40 dakika.
+Varış yaklaşık 2 saat 45 dakika.	Varış yaklaşık 2 saat 45 dakika.
+Varış yaklaşık 2 saat 50 dakika.	Varış yaklaşık 2 saat 50 dakika.
+Varış yaklaşık 2 saat 55 dakika.	Varış yaklaşık 2 saat 55 dakika.
+Varış yaklaşık 3 saat.	Varış yaklaşık 3 saat.
+Varış yaklaşık 3 saat 5 dakika.	Varış yaklaşık 3 saat 5 dakika.
+Varış yaklaşık 3 saat 10 dakika.	Varış yaklaşık 3 saat 10 dakika.
+Varış yaklaşık 3 saat 15 dakika.	Varış yaklaşık 3 saat 15 dakika.
+Varış yaklaşık 3 saat 20 dakika.	Varış yaklaşık 3 saat 20 dakika.
+Varış yaklaşık 3 saat 25 dakika.	Varış yaklaşık 3 saat 25 dakika.
+Varış yaklaşık 3 saat 30 dakika.	Varış yaklaşık 3 saat 30 dakika.
+Varış yaklaşık 3 saat 35 dakika.	Varış yaklaşık 3 saat 35 dakika.
+Varış yaklaşık 3 saat 40 dakika.	Varış yaklaşık 3 saat 40 dakika.
+Varış yaklaşık 3 saat 45 dakika.	Varış yaklaşık 3 saat 45 dakika.
+Varış yaklaşık 3 saat 50 dakika.	Varış yaklaşık 3 saat 50 dakika.
+Varış yaklaşık 3 saat 55 dakika.	Varış yaklaşık 3 saat 55 dakika.
+Varış yaklaşık 4 saat.	Varış yaklaşık 4 saat.
+Varış yaklaşık 4 saat 5 dakika.	Varış yaklaşık 4 saat 5 dakika.
+Varış yaklaşık 4 saat 10 dakika.	Varış yaklaşık 4 saat 10 dakika.
+Varış yaklaşık 4 saat 15 dakika.	Varış yaklaşık 4 saat 15 dakika.
+Varış yaklaşık 4 saat 20 dakika.	Varış yaklaşık 4 saat 20 dakika.
+Varış yaklaşık 4 saat 25 dakika.	Varış yaklaşık 4 saat 25 dakika.
+Varış yaklaşık 4 saat 30 dakika.	Varış yaklaşık 4 saat 30 dakika.
+Varış yaklaşık 4 saat 35 dakika.	Varış yaklaşık 4 saat 35 dakika.
+Varış yaklaşık 4 saat 40 dakika.	Varış yaklaşık 4 saat 40 dakika.
+Varış yaklaşık 4 saat 45 dakika.	Varış yaklaşık 4 saat 45 dakika.
+Varış yaklaşık 4 saat 50 dakika.	Varış yaklaşık 4 saat 50 dakika.
+Varış yaklaşık 4 saat 55 dakika.	Varış yaklaşık 4 saat 55 dakika.
+Varış yaklaşık 5 saat.	Varış yaklaşık 5 saat.
+Varış yaklaşık 5 saat 5 dakika.	Varış yaklaşık 5 saat 5 dakika.
+Varış yaklaşık 5 saat 10 dakika.	Varış yaklaşık 5 saat 10 dakika.
+Varış yaklaşık 5 saat 15 dakika.	Varış yaklaşık 5 saat 15 dakika.
+Varış yaklaşık 5 saat 20 dakika.	Varış yaklaşık 5 saat 20 dakika.
+Varış yaklaşık 5 saat 25 dakika.	Varış yaklaşık 5 saat 25 dakika.
+Varış yaklaşık 5 saat 30 dakika.	Varış yaklaşık 5 saat 30 dakika.
+Varış yaklaşık 5 saat 35 dakika.	Varış yaklaşık 5 saat 35 dakika.
+Varış yaklaşık 5 saat 40 dakika.	Varış yaklaşık 5 saat 40 dakika.
+Varış yaklaşık 5 saat 45 dakika.	Varış yaklaşık 5 saat 45 dakika.
+Varış yaklaşık 5 saat 50 dakika.	Varış yaklaşık 5 saat 50 dakika.
+Varış yaklaşık 5 saat 55 dakika.	Varış yaklaşık 5 saat 55 dakika.
+Varış yaklaşık 6 saat.	Varış yaklaşık 6 saat.
+Varış yaklaşık 6 saat 30 dakika.	Varış yaklaşık 6 saat 30 dakika.
+Varış yaklaşık 7 saat.	Varış yaklaşık 7 saat.
+Varış yaklaşık 7 saat 30 dakika.	Varış yaklaşık 7 saat 30 dakika.
+Varış yaklaşık 8 saat.	Varış yaklaşık 8 saat.
+Varış yaklaşık 8 saat 30 dakika.	Varış yaklaşık 8 saat 30 dakika.
+Varış yaklaşık 9 saat.	Varış yaklaşık 9 saat.
+Varış yaklaşık 9 saat 30 dakika.	Varış yaklaşık 9 saat 30 dakika.
+Varış yaklaşık 10 saat.	Varış yaklaşık 10 saat.
+Varış yaklaşık 10 saat 30 dakika.	Varış yaklaşık 10 saat 30 dakika.
+Varış yaklaşık 11 saat.	Varış yaklaşık 11 saat.
+Varış yaklaşık 11 saat 30 dakika.	Varış yaklaşık 11 saat 30 dakika.
+Varış yaklaşık 12 saat.	Varış yaklaşık 12 saat.
+Varış yaklaşık 12 saat 30 dakika.	Varış yaklaşık 12 saat 30 dakika.
+İleride yol kapalı.	İleride yol kapalı.
+İleride yol çalışması var.	İleride yol çalışması var.
+İleride şerit kapalı.	İleride şerit kapalı.
+İleride kaza var.	İleride kaza var.
+İleride trafik yoğun.	İleride trafik yoğun.
+İleride arızalı araç var.	İleride arızalı araç var.
+İleride yolda tehlike var.	İleride yolda tehlike var.
+İleride buzlanma var.	İleride buzlanma var.
+İleride su baskını var.	İleride su baskını var.
+İleride sis var.	İleride sis var.
+Yeni rota alındı.	Yeni rota alındı.
+Trafik nedeniyle daha hızlı bir yol seçildi.	Trafik nedeniyle daha hızlı bir yol seçildi.
+Yaklaşık 2 dakika gecikme.	Yaklaşık 2 dakika gecikme.
+Yaklaşık 3 dakika gecikme.	Yaklaşık 3 dakika gecikme.
+Yaklaşık 4 dakika gecikme.	Yaklaşık 4 dakika gecikme.
+Yaklaşık 5 dakika gecikme.	Yaklaşık 5 dakika gecikme.
+Yaklaşık 6 dakika gecikme.	Yaklaşık 6 dakika gecikme.
+Yaklaşık 7 dakika gecikme.	Yaklaşık 7 dakika gecikme.
+Yaklaşık 8 dakika gecikme.	Yaklaşık 8 dakika gecikme.
+Yaklaşık 9 dakika gecikme.	Yaklaşık 9 dakika gecikme.
+Yaklaşık 10 dakika gecikme.	Yaklaşık 10 dakika gecikme.
+Yaklaşık 11 dakika gecikme.	Yaklaşık 11 dakika gecikme.
+Yaklaşık 12 dakika gecikme.	Yaklaşık 12 dakika gecikme.
+Yaklaşık 13 dakika gecikme.	Yaklaşık 13 dakika gecikme.
+Yaklaşık 14 dakika gecikme.	Yaklaşık 14 dakika gecikme.
+Yaklaşık 15 dakika gecikme.	Yaklaşık 15 dakika gecikme.
+Yaklaşık 16 dakika gecikme.	Yaklaşık 16 dakika gecikme.
+Yaklaşık 17 dakika gecikme.	Yaklaşık 17 dakika gecikme.
+Yaklaşık 18 dakika gecikme.	Yaklaşık 18 dakika gecikme.
+Yaklaşık 19 dakika gecikme.	Yaklaşık 19 dakika gecikme.
+Yaklaşık 20 dakika gecikme.	Yaklaşık 20 dakika gecikme.
+Yaklaşık 21 dakika gecikme.	Yaklaşık 21 dakika gecikme.
+Yaklaşık 22 dakika gecikme.	Yaklaşık 22 dakika gecikme.
+Yaklaşık 23 dakika gecikme.	Yaklaşık 23 dakika gecikme.
+Yaklaşık 24 dakika gecikme.	Yaklaşık 24 dakika gecikme.
+Yaklaşık 25 dakika gecikme.	Yaklaşık 25 dakika gecikme.
+Yaklaşık 26 dakika gecikme.	Yaklaşık 26 dakika gecikme.
+Yaklaşık 27 dakika gecikme.	Yaklaşık 27 dakika gecikme.
+Yaklaşık 28 dakika gecikme.	Yaklaşık 28 dakika gecikme.
+Yaklaşık 29 dakika gecikme.	Yaklaşık 29 dakika gecikme.
+Yaklaşık 30 dakika gecikme.	Yaklaşık 30 dakika gecikme.
+Yaklaşık 31 dakika gecikme.	Yaklaşık 31 dakika gecikme.
+Yaklaşık 32 dakika gecikme.	Yaklaşık 32 dakika gecikme.
+Yaklaşık 33 dakika gecikme.	Yaklaşık 33 dakika gecikme.
+Yaklaşık 34 dakika gecikme.	Yaklaşık 34 dakika gecikme.
+Yaklaşık 35 dakika gecikme.	Yaklaşık 35 dakika gecikme.
+Yaklaşık 36 dakika gecikme.	Yaklaşık 36 dakika gecikme.
+Yaklaşık 37 dakika gecikme.	Yaklaşık 37 dakika gecikme.
+Yaklaşık 38 dakika gecikme.	Yaklaşık 38 dakika gecikme.
+Yaklaşık 39 dakika gecikme.	Yaklaşık 39 dakika gecikme.
+Yaklaşık 40 dakika gecikme.	Yaklaşık 40 dakika gecikme.
+Yaklaşık 41 dakika gecikme.	Yaklaşık 41 dakika gecikme.
+Yaklaşık 42 dakika gecikme.	Yaklaşık 42 dakika gecikme.
+Yaklaşık 43 dakika gecikme.	Yaklaşık 43 dakika gecikme.
+Yaklaşık 44 dakika gecikme.	Yaklaşık 44 dakika gecikme.
+Yaklaşık 45 dakika gecikme.	Yaklaşık 45 dakika gecikme.
+Yaklaşık 46 dakika gecikme.	Yaklaşık 46 dakika gecikme.
+Yaklaşık 47 dakika gecikme.	Yaklaşık 47 dakika gecikme.
+Yaklaşık 48 dakika gecikme.	Yaklaşık 48 dakika gecikme.
+Yaklaşık 49 dakika gecikme.	Yaklaşık 49 dakika gecikme.
+Yaklaşık 50 dakika gecikme.	Yaklaşık 50 dakika gecikme.
+Yaklaşık 51 dakika gecikme.	Yaklaşık 51 dakika gecikme.
+Yaklaşık 52 dakika gecikme.	Yaklaşık 52 dakika gecikme.
+Yaklaşık 53 dakika gecikme.	Yaklaşık 53 dakika gecikme.
+Yaklaşık 54 dakika gecikme.	Yaklaşık 54 dakika gecikme.
+Yaklaşık 55 dakika gecikme.	Yaklaşık 55 dakika gecikme.
+Yaklaşık 56 dakika gecikme.	Yaklaşık 56 dakika gecikme.
+Yaklaşık 57 dakika gecikme.	Yaklaşık 57 dakika gecikme.
+Yaklaşık 58 dakika gecikme.	Yaklaşık 58 dakika gecikme.
+Yaklaşık 59 dakika gecikme.	Yaklaşık 59 dakika gecikme.
+Yaklaşık 60 dakika gecikme.	Yaklaşık 60 dakika gecikme.
+Yaklaşık 5 dakika kazanırsınız.	Yaklaşık 5 dakika kazanırsınız.
+Yaklaşık 6 dakika kazanırsınız.	Yaklaşık 6 dakika kazanırsınız.
+Yaklaşık 7 dakika kazanırsınız.	Yaklaşık 7 dakika kazanırsınız.
+Yaklaşık 8 dakika kazanırsınız.	Yaklaşık 8 dakika kazanırsınız.
+Yaklaşık 9 dakika kazanırsınız.	Yaklaşık 9 dakika kazanırsınız.
+Yaklaşık 10 dakika kazanırsınız.	Yaklaşık 10 dakika kazanırsınız.
+Yaklaşık 11 dakika kazanırsınız.	Yaklaşık 11 dakika kazanırsınız.
+Yaklaşık 12 dakika kazanırsınız.	Yaklaşık 12 dakika kazanırsınız.
+Yaklaşık 13 dakika kazanırsınız.	Yaklaşık 13 dakika kazanırsınız.
+Yaklaşık 14 dakika kazanırsınız.	Yaklaşık 14 dakika kazanırsınız.
+Yaklaşık 15 dakika kazanırsınız.	Yaklaşık 15 dakika kazanırsınız.
+Yaklaşık 16 dakika kazanırsınız.	Yaklaşık 16 dakika kazanırsınız.
+Yaklaşık 17 dakika kazanırsınız.	Yaklaşık 17 dakika kazanırsınız.
+Yaklaşık 18 dakika kazanırsınız.	Yaklaşık 18 dakika kazanırsınız.
+Yaklaşık 19 dakika kazanırsınız.	Yaklaşık 19 dakika kazanırsınız.
+Yaklaşık 20 dakika kazanırsınız.	Yaklaşık 20 dakika kazanırsınız.
+Yaklaşık 21 dakika kazanırsınız.	Yaklaşık 21 dakika kazanırsınız.
+Yaklaşık 22 dakika kazanırsınız.	Yaklaşık 22 dakika kazanırsınız.
+Yaklaşık 23 dakika kazanırsınız.	Yaklaşık 23 dakika kazanırsınız.
+Yaklaşık 24 dakika kazanırsınız.	Yaklaşık 24 dakika kazanırsınız.
+Yaklaşık 25 dakika kazanırsınız.	Yaklaşık 25 dakika kazanırsınız.
+Yaklaşık 26 dakika kazanırsınız.	Yaklaşık 26 dakika kazanırsınız.
+Yaklaşık 27 dakika kazanırsınız.	Yaklaşık 27 dakika kazanırsınız.
+Yaklaşık 28 dakika kazanırsınız.	Yaklaşık 28 dakika kazanırsınız.
+Yaklaşık 29 dakika kazanırsınız.	Yaklaşık 29 dakika kazanırsınız.
+Yaklaşık 30 dakika kazanırsınız.	Yaklaşık 30 dakika kazanırsınız.
+Yaklaşık 31 dakika kazanırsınız.	Yaklaşık 31 dakika kazanırsınız.
+Yaklaşık 32 dakika kazanırsınız.	Yaklaşık 32 dakika kazanırsınız.
+Yaklaşık 33 dakika kazanırsınız.	Yaklaşık 33 dakika kazanırsınız.
+Yaklaşık 34 dakika kazanırsınız.	Yaklaşık 34 dakika kazanırsınız.
+Yaklaşık 35 dakika kazanırsınız.	Yaklaşık 35 dakika kazanırsınız.
+Yaklaşık 36 dakika kazanırsınız.	Yaklaşık 36 dakika kazanırsınız.
+Yaklaşık 37 dakika kazanırsınız.	Yaklaşık 37 dakika kazanırsınız.
+Yaklaşık 38 dakika kazanırsınız.	Yaklaşık 38 dakika kazanırsınız.
+Yaklaşık 39 dakika kazanırsınız.	Yaklaşık 39 dakika kazanırsınız.
+Yaklaşık 40 dakika kazanırsınız.	Yaklaşık 40 dakika kazanırsınız.
+Yaklaşık 41 dakika kazanırsınız.	Yaklaşık 41 dakika kazanırsınız.
+Yaklaşık 42 dakika kazanırsınız.	Yaklaşık 42 dakika kazanırsınız.
+Yaklaşık 43 dakika kazanırsınız.	Yaklaşık 43 dakika kazanırsınız.
+Yaklaşık 44 dakika kazanırsınız.	Yaklaşık 44 dakika kazanırsınız.
+Yaklaşık 45 dakika kazanırsınız.	Yaklaşık 45 dakika kazanırsınız.
+Yaklaşık 46 dakika kazanırsınız.	Yaklaşık 46 dakika kazanırsınız.
+Yaklaşık 47 dakika kazanırsınız.	Yaklaşık 47 dakika kazanırsınız.
+Yaklaşık 48 dakika kazanırsınız.	Yaklaşık 48 dakika kazanırsınız.
+Yaklaşık 49 dakika kazanırsınız.	Yaklaşık 49 dakika kazanırsınız.
+Yaklaşık 50 dakika kazanırsınız.	Yaklaşık 50 dakika kazanırsınız.
+Yaklaşık 51 dakika kazanırsınız.	Yaklaşık 51 dakika kazanırsınız.
+Yaklaşık 52 dakika kazanırsınız.	Yaklaşık 52 dakika kazanırsınız.
+Yaklaşık 53 dakika kazanırsınız.	Yaklaşık 53 dakika kazanırsınız.
+Yaklaşık 54 dakika kazanırsınız.	Yaklaşık 54 dakika kazanırsınız.
+Yaklaşık 55 dakika kazanırsınız.	Yaklaşık 55 dakika kazanırsınız.
+Yaklaşık 56 dakika kazanırsınız.	Yaklaşık 56 dakika kazanırsınız.
+Yaklaşık 57 dakika kazanırsınız.	Yaklaşık 57 dakika kazanırsınız.
+Yaklaşık 58 dakika kazanırsınız.	Yaklaşık 58 dakika kazanırsınız.
+Yaklaşık 59 dakika kazanırsınız.	Yaklaşık 59 dakika kazanırsınız.
+Yaklaşık 60 dakika kazanırsınız.	Yaklaşık 60 dakika kazanırsınız.

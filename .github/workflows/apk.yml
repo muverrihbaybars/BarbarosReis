@@ -8,6 +8,8 @@ on:
       - '.github/workflows/ses-testi.yml'
       - 'harita-verisi/**'
       - '.github/workflows/harita-verisi.yml'
+      - 'ses-uretim/**'
+      - '.github/workflows/ses-uret.yml'
   workflow_dispatch:
 
 permissions:

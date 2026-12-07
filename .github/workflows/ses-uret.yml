@@ -1,0 +1,113 @@
+name: Komut seslerini üret
+
+# Sabit sesli komutları yazgı-tts-1 (female-01) ile üretir, Whisper ile denetler,
+# Opus'a çevirip app/src/main/assets/ses/ klasörüne koyar ve APK derlemesini başlatır.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'ses-uretim/parcalar.txt'
+      - 'ses-uretim/uret.py'
+      - '.github/workflows/ses-uret.yml'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: ses-uret
+  cancel-in-progress: true
+
+jobs:
+  uret:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        parca: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Kurulum
+        run: |
+          python -m pip install -U pip
+          pip install soundfile num2words faster-whisper "yazgi-tts[hub] @ https://huggingface.co/erkamk/yazgi-tts-1/resolve/main/dist/yazgi_tts-0.1.0-py3-none-any.whl"
+
+      - name: Seslendir ve denetle
+        run: python ses-uretim/uret.py ${{ matrix.parca }} 6
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wav-${{ matrix.parca }}
+          path: cikti/
+
+  topla:
+    needs: uret
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: ham
+          merge-multiple: true
+
+      - name: Opus'a çevir, dizin ve rapor
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          HEDEF=app/src/main/assets/ses
+          rm -rf "$HEDEF" && mkdir -p "$HEDEF"
+          for f in ham/wav/*.wav; do
+            ffmpeg -loglevel error -y -i "$f" -c:a libopus -b:a 32k -ac 1 -ar 48000 "$HEDEF/$(basename "${f%.wav}").ogg"
+          done
+          cat ham/rapor-*.tsv | sort -n > ses-uretim/rapor.tsv
+          python3 - <<'PY'
+          import json, os
+          parcalar = [l.rstrip("\n").split("\t") for l in open("ses-uretim/parcalar.txt", encoding="utf-8") if l.strip()]
+          dizin = []
+          for i, (anahtar, _) in enumerate(parcalar):
+              if os.path.exists(f"app/src/main/assets/ses/p{i:03d}.ogg"):
+                  dizin.append([anahtar, f"p{i:03d}.ogg"])
+          json.dump({"ses": "yazgı-tts-1 female-01", "parcalar": dizin},
+                    open("app/src/main/assets/ses/dizin.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+          print(len(dizin), "/", len(parcalar), "parça")
+          PY
+          echo "Şüpheli: $(grep -c ŞÜPHELİ ses-uretim/rapor.tsv || true)"
+          grep ŞÜPHELİ ses-uretim/rapor.tsv || true
+          du -sh app/src/main/assets/ses
+
+      - name: Örnek dinleme dosyası
+        run: |
+          S=app/src/main/assets/ses
+          sira() { grep -n -P "^$1\t" ses-uretim/parcalar.txt | head -1 | cut -d: -f1; }
+          liste=""
+          for a in "Yolculuk başlıyor." "Varış yaklaşık 25 dakika." "500 metre sonra" "Sağa dönün." "Sağdaki iki şeridi kullanın." "Dönel kavşaktan üçüncü çıkışı alın." "Hemen ardından" "Sola dönün." "İleride yol çalışması var." "Yaklaşık 7 dakika gecikme." "Hız sınırı 70." "Hedefiniz sağda."; do
+            n=$(sira "$a"); [ -n "$n" ] || continue
+            liste="$liste -i $S/p$(printf %03d $((n-1))).ogg"
+          done
+          adet=$(echo $liste | grep -o -- '-i' | wc -l)
+          ffmpeg -loglevel error -y $liste -filter_complex "$(for i in $(seq 0 $((adet-1))); do printf "[$i:a]apad=pad_dur=0.45[a$i];"; done)$(for i in $(seq 0 $((adet-1))); do printf "[a$i]"; done)concat=n=$adet:v=0:a=1" -b:a 96k ornek.mp3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ornek
+          path: |
+            ornek.mp3
+            ses-uretim/rapor.tsv
+
+      - name: Depoya gönder ve APK derlemesini başlat
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A app/src/main/assets/ses ses-uretim/rapor.tsv
+          git commit -q -m "Komut sesleri: yazgı female-01 (${{ github.run_number }})"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
+          gh workflow run apk.yml --ref main
