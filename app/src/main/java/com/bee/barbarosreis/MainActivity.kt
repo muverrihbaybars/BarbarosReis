@@ -7,6 +7,9 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
+import android.content.ComponentName
 import android.widget.PopupMenu
 import com.bee.barbarosreis.arama.Kayitlar
 import com.bee.barbarosreis.harita.Gunes
@@ -219,6 +222,10 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         }
     }
 
+    private val bitirDinleyici: () -> Unit = {
+        runOnUiThread { if (mod == Mod.SURUS && !isDestroyed) surusuBitir() }
+    }
+
     private val geri = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             when {
@@ -325,8 +332,11 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             SurusServisi.durdur(this)
             yolculukKaydi.sil()
         }
+        // Bildirimden "Bitir": ekran açıkken sürüşü ekran bitirir
+        SurusServisi.bitirDinleyici = bitirDinleyici
         b.sesDugmesi.setOnClickListener {
             seslendirici.sessiz = !seslendirici.sessiz
+            SurusOrtak.sessiz = seslendirici.sessiz
             sesDugmesiniYaz()
         }
     }
@@ -848,8 +858,10 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     }
 
     @SuppressLint("MissingPermission")
-    private fun surusuBaslat(deneme: Boolean) {
+    private fun surusuBaslat(deneme: Boolean, ilk: Boolean = true) {
         val r = rota ?: return
+        // Arka planda süren bir yönlendirme kaldıysa iki ses aynı anda konuşmasın
+        SurusServisi.geriAl()
         mod = Mod.SURUS
         b.aramaKart.visibility = View.GONE
         b.sonucKart.visibility = View.GONE
@@ -876,7 +888,8 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         sonIlerleme = 0.0
         soylenenOlaylar.clear()
 
-        yonlendirici.baslat(r, ilk = true)
+        yonlendirici.baslat(r, ilk = ilk)
+        if (!deneme) ortagiYaz() else SurusOrtak.temizle()
         b.root.removeCallbacks(trafikYenileyici)
         b.root.postDelayed(trafikYenileyici, TRAFIK_ARALIK)
         yonYukari = true
@@ -907,7 +920,9 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     }
 
     private fun surusuBitir() {
+        val gercekti = simulasyon == null
         SurusServisi.durdur(this)
+        SurusOrtak.temizle()
         yolculukKaydi.sil()
         b.root.removeCallbacks(trafikYenileyici)
         b.root.removeCallbacks(tunelBekcisi)
@@ -932,6 +947,15 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         onizlemeyiKapat()
         // Varışta arka planda bittiyse GPS'i de kapat
         if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) konumGuncellemeleriniKapat()
+        else if (gercekti) b.root.postDelayed({ if (mod != Mod.SURUS && !isDestroyed) pilAyariniSor(ilkSefer = true) }, 1500)
+    }
+
+    /** Ekran kapanırsa hizmet yönlendirmeyi buradan devralır. */
+    private fun ortagiYaz() {
+        SurusOrtak.rota = rota
+        SurusOrtak.hedef = hedef
+        SurusOrtak.kacin = kapaliBilinen.toList()
+        SurusOrtak.sessiz = seslendirici.sessiz
     }
 
     private fun varisSaati(sn: Double): String =
@@ -1031,6 +1055,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
                 rotaOlaylari = RotaTrafigi.oturt(r, hamOlaylar)
                 olaylariCiz()
                 yonlendirici.baslat(r, ilk = false)
+                if (simulasyon == null) ortagiYaz()
                 sonKonum?.let { yonlendirici.konumGeldi(it) }
             }.onFailure {
                 HataKaydi.yaz("ROTA", "Yeniden hesap başarısız", it)
@@ -1130,6 +1155,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             if (mod == Mod.SURUS) {
                 sonIlerleme = 0.0
                 yonlendirici.baslat(s.rota, ilk = false)
+                if (simulasyon == null) ortagiYaz()
             } else {
                 kameraySigdir(s.rota)
             }
@@ -1258,17 +1284,10 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
 
     /** Bildirimde sıradaki manevra; sadece yazı değişince yenilenir. */
     private fun bildirimiGuncelle(d: Yonlendirici.Durum, gecikme: Double) {
-        val baslik = listOf(d.mesafe, d.komut).filter { it.isNotBlank() }.joinToString(" · ")
-        val metin = buildString {
-            if (d.hizSiniri > 0) append("Sınır ").append(d.hizSiniri).append(if (d.asim) " ⚠ · " else " · ")
-            if (d.yolAdi.isNotBlank()) append(d.yolAdi).append(" · ")
-            if (d.kalanMesafe > 0) append("kalan ").append(Komutlar.mesafeYazi(d.kalanMesafe))
-                .append(" · varış ").append(varisSaati(d.kalanSure + gecikme))
-        }
-        val anahtar = baslik + metin.substringBefore(" · varış")
+        val (baslik, metin, anahtar) = SurusServisi.bildirimYazisi(d, gecikme)
         if (anahtar == sonBildirim) return
         sonBildirim = anahtar
-        SurusServisi.guncelle(this, "${d.ok} $baslik".trim(), metin)
+        SurusServisi.guncelle(this, baslik, metin)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -1293,6 +1312,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             p.menu.add(0, 7, 6, "Bildirimlerim")
         }
         p.menu.add(0, 8, 7, if (HataKaydi.bos) "Hata kaydı" else "Hata kaydı •")
+        p.menu.add(0, 9, 8, "Arka planda çalışma" + if (pilKisitli()) " •" else "")
         p.setOnMenuItemClickListener {
             when (it.itemId) {
                 1 -> veriPenceresi()
@@ -1306,6 +1326,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
                 6 -> bildirmeyeBasla()
                 7 -> bildirimlerim()
                 8 -> hataKaydiPenceresi()
+                9 -> pilAyariniSor(ilkSefer = false)
             }
             true
         }
@@ -1668,6 +1689,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     private fun devamiSor() {
         if (devamSoruldu || mod != Mod.SERBEST) return
         devamSoruldu = true
+        if (geriAl()) return
         val y = yolculukKaydi.yarimKalan() ?: return
         HataKaydi.yaz("YOLCULUK", "Yarım kalan yolculuk bulundu (uygulama sürüşte kapanmış)")
         MaterialAlertDialogBuilder(this)
@@ -1681,6 +1703,100 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             .setNegativeButton("Hayır") { _, _ -> yolculukKaydi.sil() }
             .setCancelable(false)
             .show()
+    }
+
+    /**
+     * Ekran kapalıyken yönlendirmeyi hizmet yürütüyorduysa rotayı ondan alır ve sürüşü
+     * soru sormadan sürdürür. Hizmet henüz rota bulamadıysa hedefe yeni rota alınır.
+     */
+    private fun geriAl(): Boolean {
+        val a = SurusServisi.geriAl() ?: return false
+        val y = a.hedef
+        val r = a.rota
+        seslendirici.sessiz = a.sessiz
+        if (r == null) {
+            devamHedefi = y
+            if (sonKonum != null) devamEt()
+            return true
+        }
+        hedef = y
+        rota = r
+        trafigiSifirla()
+        hedefiCiz(y)
+        rotayiCiz(r)
+        surusuBaslat(deneme = false, ilk = false)
+        return true
+    }
+
+    // ---------------------------------------------------------------- Pil tasarrufu (HyperOS)
+
+    private fun xiaomi(): Boolean =
+        Build.MANUFACTURER.equals("Xiaomi", true) || Build.BRAND.equals("Redmi", true) ||
+            Build.BRAND.equals("POCO", true)
+
+    /** Android'in pil iyileştirmesi bu uygulamayı kısıtlıyor mu? */
+    private fun pilKisitli(): Boolean {
+        val pm = getSystemService(PowerManager::class.java) ?: return false
+        return !pm.isIgnoringBatteryOptimizations(packageName)
+    }
+
+    /**
+     * HyperOS pil tasarrufu sürüşte hizmeti kapatabilir. İlk gerçek sürüşten sonra bir kez,
+     * sonra da ⋮ → "Arka planda çalışma" ile istenince sorulur.
+     */
+    private fun pilAyariniSor(ilkSefer: Boolean) {
+        val ayar = getSharedPreferences("ayar", MODE_PRIVATE)
+        if (ilkSefer && (ayar.getBoolean("pil_soruldu", false) || !pilKisitli())) return
+        ayar.edit().putBoolean("pil_soruldu", true).apply()
+        val kisitli = pilKisitli()
+        val metin = buildString {
+            append(
+                if (kisitli) "Telefon pil tasarrufu için Barbaros Reis'i arka planda durdurabilir; " +
+                    "o zaman ekran kapalıyken sesli yönlendirme kesilir.\n\n"
+                else "Pil kısıtlaması kapalı. \n\n"
+            )
+            if (xiaomi()) append(
+                "Xiaomi / HyperOS'ta iki ayar gerekir:\n" +
+                    "1) Pil tasarrufu → \"Kısıtlama yok\"\n" +
+                    "2) Otomatik başlatma → açık"
+            ) else append("Pil iyileştirmesinden muaf tutmanız önerilir.")
+        }
+        val d = MaterialAlertDialogBuilder(this)
+            .setTitle("Arka planda çalışma")
+            .setMessage(metin)
+            .setPositiveButton(if (kisitli) "Pil ayarı" else "Uygulama ayarları") { _, _ -> pilAyariniAc(kisitli) }
+            .setNegativeButton("Sonra", null)
+        if (xiaomi()) d.setNeutralButton("Otomatik başlatma") { _, _ -> otomatikBaslatmayiAc() }
+        d.show()
+    }
+
+    @SuppressLint("BatteryLife")
+    private fun pilAyariniAc(kisitli: Boolean) {
+        val denenecek = buildList {
+            if (kisitli) add(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+            if (xiaomi()) add(
+                Intent("miui.intent.action.HIDDEN_APPS_CONFIG_ACTIVITY")
+                    .putExtra("package_name", packageName)
+                    .putExtra("package_label", getString(R.string.app_name))
+            )
+            add(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        }
+        ayarAc(denenecek)
+    }
+
+    private fun otomatikBaslatmayiAc() {
+        ayarAc(listOf(
+            Intent().setComponent(ComponentName(
+                "com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")),
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")),
+        ))
+    }
+
+    private fun ayarAc(denenecek: List<Intent>) {
+        for (i in denenecek) {
+            if (runCatching { startActivity(i) }.isSuccess) return
+        }
+        hata("Ayar açılamadı. Ayarlar → Uygulamalar → Barbaros Reis")
     }
 
     /** Konum geldikten sonra kaydedilen hedefe yeni rota alıp sürüşü kendiliğinden başlatır. */
@@ -1750,7 +1866,14 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         super.onSaveInstanceState(outState); b.mapView.onSaveInstanceState(outState)
     }
     override fun onDestroy() {
-        SurusServisi.durdur(this)
+        if (SurusServisi.bitirDinleyici === bitirDinleyici) SurusServisi.bitirDinleyici = null
+        // Sürüş sürerken ekran kapanıyorsa (kaydırma, HyperOS) yönlendirmeyi hizmet devralsın
+        if (mod == Mod.SURUS && simulasyon == null && SurusOrtak.hedef != null) {
+            ortagiYaz()
+            SurusServisi.devral(this)
+        } else {
+            SurusServisi.durdur(this)
+        }
         simulasyon?.dur()
         konumGuncellemeleriniKapat()
         b.root.removeCallbacks(tunelBekcisi)
