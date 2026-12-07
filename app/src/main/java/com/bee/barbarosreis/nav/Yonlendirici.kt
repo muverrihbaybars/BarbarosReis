@@ -266,7 +266,10 @@ class Yonlendirici(
         if (kalanMesafe < 30) {
             varisSoylendi = true
             val son = r.adimlar.last()
-            d.konus(Komutlar.eylem(son) ?: "Hedefinize ulaştınız.", true)
+            // Varış cümlesi yaklaşırken (manevra anı olarak) söylendiyse tekrarlanmaz
+            if (soylenenEsik[r.adimlar.lastIndex] != 0.0) {
+                d.konus(Komutlar.eylem(son) ?: "Hedefinize ulaştınız.", true)
+            }
             d.ekranGuncelle(Durum("⚑", "", "Hedefinize ulaştınız", "", 0.0, 0.0))
             d.varildi()
             return

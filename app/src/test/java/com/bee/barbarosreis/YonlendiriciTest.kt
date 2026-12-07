@@ -141,6 +141,7 @@ class YonlendiriciTest {
         assertTrue(metinler.any { it.startsWith("500 metre sonra sağa dönün. Atatürk Caddesi.") })
         assertTrue(metinler.any { it.startsWith("200 metre sonra sağa dönün") })
         assertTrue(metinler.any { it == "Sağa dönün. Atatürk Caddesi." })
+        assertEquals("varış bir kez söylenir", 1, metinler.count { it == "Hedefinize ulaştınız." })
         // Manevra anındaki söz, manevraya en çok ~70 m kala söylenmeli
         val an = d.sozler.first { it.metin.startsWith("Sağa dönün") }
         assertTrue(r.adimlar[1].basMesafe - an.ilerleme in 0.0..70.0)
