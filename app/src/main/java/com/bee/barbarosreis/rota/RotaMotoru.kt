@@ -1,5 +1,6 @@
 package com.bee.barbarosreis.rota
 
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
 import java.util.Locale
@@ -8,14 +9,53 @@ import java.util.Locale
  * Rota hesaplayan motorun ortak yüzü: telefon içi Valhalla ya da internetteki OSRM.
  */
 interface RotaMotoru {
-    /** Arka planda çağrılır. yon: araç yönü (derece), bilinmiyorsa null. */
-    fun hesapla(bas: Nokta, hedef: Nokta, yon: Float?): Rota
+    /**
+     * Arka planda çağrılır. yon: araç yönü (derece), bilinmiyorsa null.
+     * kacin: geçilmemesi gereken yol noktaları (kapalı yol, yoğun trafik).
+     */
+    fun hesapla(bas: Nokta, hedef: Nokta, yon: Float?, kacin: List<Nokta> = emptyList()): Rota
+}
+
+/** Valhalla isteği (telefon içi ve internetteki motor için aynı). */
+object ValhallaIstegi {
+    fun olustur(bas: Nokta, hedef: Nokta, yon: Float?, kacin: List<Nokta>): String {
+        val b = JSONObject().put("lat", bas.lat).put("lon", bas.lon)
+        if (yon != null) {
+            b.put("heading", ((yon.toInt() % 360) + 360) % 360)
+            b.put("heading_tolerance", 60)
+        }
+        val h = JSONObject().put("lat", hedef.lat).put("lon", hedef.lon)
+        val istek = JSONObject()
+            .put("locations", JSONArray().put(b).put(h))
+            .put("costing", "auto")
+            .put("format", "osrm")
+            .put("shape_format", "polyline6")
+            .put("directions_options", JSONObject().put("units", "kilometers"))
+        if (kacin.isNotEmpty()) {
+            val dizi = JSONArray()
+            kacin.take(40).forEach { dizi.put(JSONObject().put("lat", it.lat).put("lon", it.lon)) }
+            istek.put("exclude_locations", dizi)
+        }
+        return istek.toString()
+    }
+}
+
+/**
+ * OpenStreetMap Almanya'nın (FOSSGIS) internetteki Valhalla sunucusu.
+ * Kapalı yoldan kaçınmak gerektiğinde kullanılır (OSRM bunu yapamaz).
+ */
+class InternetValhalla : RotaMotoru {
+    override fun hesapla(bas: Nokta, hedef: Nokta, yon: Float?, kacin: List<Nokta>): Rota =
+        OsrmCozucu.coz(
+            Ag.gonder("https://valhalla1.openstreetmap.de/route", ValhallaIstegi.olustur(bas, hedef, yon, kacin))
+        )
 }
 
 /** OpenStreetMap'in kendi sitesindeki araç rota sunucusu (FOSSGIS OSRM). */
 class OsrmMotoru : RotaMotoru {
 
-    override fun hesapla(bas: Nokta, hedef: Nokta, yon: Float?): Rota {
+    /** OSRM kaçınılacak nokta bilmez; kacin yok sayılır. */
+    override fun hesapla(bas: Nokta, hedef: Nokta, yon: Float?, kacin: List<Nokta>): Rota {
         val k = String.format(
             Locale.US, "%.6f,%.6f;%.6f,%.6f", bas.lon, bas.lat, hedef.lon, hedef.lat
         )

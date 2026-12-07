@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.net.Uri
 import android.location.Location
 import android.os.Bundle
 import android.os.Looper
@@ -14,6 +15,7 @@ import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -38,6 +40,18 @@ import com.bee.barbarosreis.arama.YerelArama
 import com.bee.barbarosreis.veri.Indirici
 import com.bee.barbarosreis.veri.VeriDeposu
 import com.bee.barbarosreis.veri.VeriPenceresi
+import com.bee.barbarosreis.trafik.RotaOlayi
+import com.bee.barbarosreis.trafik.RotaTrafigi
+import com.bee.barbarosreis.trafik.TomTom
+import com.bee.barbarosreis.trafik.TrafikAyar
+import com.bee.barbarosreis.trafik.TrafikOlayi
+import com.bee.barbarosreis.trafik.TrafikPlani
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.RasterLayer
+import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.RasterSource
+import org.maplibre.android.style.sources.TileSet
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -75,6 +89,11 @@ import kotlin.math.roundToInt
  */
 class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
 
+    private companion object {
+        const val AKIS = "trafik-akis"
+        const val TRAFIK_ARALIK = 5 * 60 * 1000L
+    }
+
     private enum class Mod { SERBEST, ONIZLEME, SURUS }
 
     private lateinit var b: ActivityMainBinding
@@ -103,6 +122,27 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
 
     private var rotaKaynagi: GeoJsonSource? = null
     private var hedefKaynagi: GeoJsonSource? = null
+    private var olayCizgiKaynagi: GeoJsonSource? = null
+    private var olayNoktaKaynagi: GeoJsonSource? = null
+
+    // 4. aşama: trafik ve yol durumu (TomTom)
+    private lateinit var trafikAyar: TrafikAyar
+    private val trafikIscisi = Executors.newSingleThreadExecutor()
+    private var rotaOlaylari: List<RotaOlayi> = emptyList()
+    private var hamOlaylar: List<TrafikOlayi> = emptyList()
+    private val kapaliBilinen = ArrayList<Nokta>()
+    private val soylenenOlaylar = HashSet<String>()
+    private var trafikSorguluyor = false
+    private var trafikBilinen = false
+    private var trafikHatasiGosterildi = false
+    private var sonIlerleme = 0.0
+    private val trafikYenileyici = object : Runnable {
+        override fun run() {
+            if (mod != Mod.SURUS) return
+            trafigiYenile()
+            b.root.postDelayed(this, TRAFIK_ARALIK)
+        }
+    }
 
     private val izinIste = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -147,6 +187,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
 
         depo = VeriDeposu(this)
         indirici = Indirici(this, depo)
+        trafikAyar = TrafikAyar(this)
         yerelVeriyiAc()
 
         b.mapView.onCreate(savedInstanceState)
@@ -155,7 +196,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             m.cameraPosition = CameraPosition.Builder()
                 .target(LatLng(40.8438, 31.1565)).zoom(11.0).build()
             m.uiSettings.isCompassEnabled = true
-            m.uiSettings.setCompassMargins(0, 420, 32, 0)
+            m.uiSettings.setCompassMargins(0, 560, 32, 0)
             m.uiSettings.isAttributionEnabled = true
             m.uiSettings.isLogoEnabled = false
             stiliYukle { konumIzniKontrol() }
@@ -198,6 +239,9 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         }
         b.iptalDugmesi.setOnClickListener { onizlemeyiKapat() }
         b.veriDugmesi.setOnClickListener { veriPenceresi() }
+        b.trafikDugmesi.setOnClickListener { trafikDugmesineBasildi() }
+        b.trafikDugmesi.setOnLongClickListener { anahtarPenceresi(); true }
+        trafikDugmesiniGuncelle()
         b.sesDugmesi.setOnClickListener {
             seslendirici.sessiz = !seslendirici.sessiz
             b.sesDugmesi.text = getString(if (seslendirici.sessiz) R.string.ses_kapali else R.string.ses_acik)
@@ -285,11 +329,16 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
 
     /** Rota çizgisi ve hedef işareti (konum okunun altında kalsın diye önce eklenir). */
     private fun rotaKatmanlariniKur(stil: Style) {
+        akisKatmaniniKur(stil)
         val bos = FeatureCollection.fromFeatures(arrayOf<Feature>())
         val rk = GeoJsonSource("rota", bos)
         val hk = GeoJsonSource("hedef", bos)
+        val ock = GeoJsonSource("olay-cizgi", bos)
+        val onk = GeoJsonSource("olay-nokta", bos)
         stil.addSource(rk)
         stil.addSource(hk)
+        stil.addSource(ock)
+        stil.addSource(onk)
         stil.addLayer(
             LineLayer("rota-kenar", "rota").withProperties(
                 PropertyFactory.lineColor("#0B2545"),
@@ -307,6 +356,22 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             )
         )
         stil.addLayer(
+            LineLayer("olay-cizgi", "olay-cizgi").withProperties(
+                PropertyFactory.lineColor(Expression.get("renk")),
+                PropertyFactory.lineWidth(6f),
+                PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+                PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+            )
+        )
+        stil.addLayer(
+            CircleLayer("olay-nokta", "olay-nokta").withProperties(
+                PropertyFactory.circleColor(Expression.get("renk")),
+                PropertyFactory.circleRadius(7f),
+                PropertyFactory.circleStrokeColor("#FFFFFF"),
+                PropertyFactory.circleStrokeWidth(2f),
+            )
+        )
+        stil.addLayer(
             CircleLayer("hedef-nokta", "hedef").withProperties(
                 PropertyFactory.circleColor("#E0A458"),
                 PropertyFactory.circleRadius(9f),
@@ -316,6 +381,9 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         )
         rotaKaynagi = rk
         hedefKaynagi = hk
+        olayCizgiKaynagi = ock
+        olayNoktaKaynagi = onk
+        olaylariCiz()
     }
 
     private fun rotayiCiz(r: Rota?) {
@@ -522,7 +590,9 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         b.manevraKart.visibility = View.GONE
         b.altKart.visibility = View.VISIBLE
         b.altBaslik.text = hedef?.baslik ?: ""
-        b.altBilgi.text = "${Komutlar.mesafeYazi(r.toplam)} · ${Komutlar.sureYazi(r.sure)} · varış ${varisSaati(r.sure)}"
+        trafigiSifirla()
+        onizlemeBilgisiniYaz()
+        trafigiYenile()
         b.anaDugme.text = getString(R.string.yola_cik)
         b.denemeDugmesi.text = getString(R.string.deneme)
         b.denemeDugmesi.visibility = View.VISIBLE
@@ -536,6 +606,11 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             m.locationComponent.cameraMode = CameraMode.NONE
         }
         takibiBirak()
+        kameraySigdir(r)
+    }
+
+    private fun kameraySigdir(r: Rota) {
+        val m = map ?: return
         val sinir = LatLngBounds.Builder()
             .includes(r.noktalar.map { LatLng(it.lat, it.lon) })
             .build()
@@ -548,6 +623,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         mod = Mod.SERBEST
         rota = null
         hedef = null
+        trafigiSifirla()
         rotayiCiz(null)
         hedefiCiz(null)
         b.altKart.visibility = View.GONE
@@ -568,10 +644,16 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         b.anaDugme.text = getString(R.string.bitir)
         b.iptalDugmesi.visibility = View.GONE
         b.sesDugmesi.visibility = View.VISIBLE
-        b.altBaslik.text = Komutlar.sureYazi(r.sure)
-        b.altBilgi.text = "${Komutlar.mesafeYazi(r.toplam)} · varış ${varisSaati(r.sure)}"
+        val gecikme = RotaTrafigi.kalanGecikme(rotaOlaylari, 0.0)
+        b.altBaslik.text = Komutlar.sureYazi(r.sure + gecikme)
+        b.altBilgi.text = "${Komutlar.mesafeYazi(r.toplam)} · varış ${varisSaati(r.sure + gecikme)}" +
+            trafikEki(gecikme)
+        sonIlerleme = 0.0
+        soylenenOlaylar.clear()
 
         yonlendirici.baslat(r, ilk = true)
+        b.root.removeCallbacks(trafikYenileyici)
+        b.root.postDelayed(trafikYenileyici, TRAFIK_ARALIK)
         yonYukari = true
         b.yonDugmesi.text = getString(R.string.yon_gidis)
         takibeGec()
@@ -595,6 +677,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     }
 
     private fun surusuBitir() {
+        b.root.removeCallbacks(trafikYenileyici)
         simulasyon?.dur()
         if (simulasyon != null) {
             val lc = map?.locationComponent
@@ -621,9 +704,19 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         b.manevraMetni.text = durum.komut
         b.yolAdi.text = durum.yolAdi
         b.yolAdi.visibility = if (durum.yolAdi.isBlank()) View.GONE else View.VISIBLE
-        if (durum.kalanMesafe > 0) {
-            b.altBaslik.text = Komutlar.sureYazi(durum.kalanSure)
-            b.altBilgi.text = "${Komutlar.mesafeYazi(durum.kalanMesafe)} · varış ${varisSaati(durum.kalanSure)}"
+        val r = rota
+        if (durum.kalanMesafe > 0 && r != null) {
+            sonIlerleme = (r.toplam - durum.kalanMesafe).coerceAtLeast(0.0)
+            val gecikme = RotaTrafigi.kalanGecikme(rotaOlaylari, sonIlerleme)
+            b.altBaslik.text = Komutlar.sureYazi(durum.kalanSure + gecikme)
+            b.altBilgi.text = "${Komutlar.mesafeYazi(durum.kalanMesafe)} · varış ${varisSaati(durum.kalanSure + gecikme)}" +
+                trafikEki(gecikme)
+            // İlerideki kaza, kapalı yol, çalışma, yoğunluk için sesli uyarı
+            val hiz = sonKonum?.let { if (it.hasSpeed()) it.speed.toDouble() else 0.0 } ?: 0.0
+            RotaTrafigi.siradakiUyari(rotaOlaylari, sonIlerleme, hiz, soylenenOlaylar)?.let { o ->
+                soylenenOlaylar.add(o.anahtar)
+                RotaTrafigi.soz(o)?.let { seslendirici.konus(it, false) }
+            }
         }
     }
 
@@ -635,12 +728,16 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         b.manevraMetni.text = "Rota yeniden hesaplanıyor…"
         val bas = Nokta(konum.latitude, konum.longitude)
         val yon = if (konum.hasBearing() && konum.speed > 3f) konum.bearing else null
-        arkaPlanda({ motor.hesapla(bas, y.nokta, yon) }) { s ->
+        val kacin = kapaliBilinen.toList()
+        arkaPlanda({ motor.hesapla(bas, y.nokta, yon, kacin) }) { s ->
             hesaplaniyor = false
             if (mod != Mod.SURUS) return@arkaPlanda
             s.onSuccess { r ->
                 rota = r
                 rotayiCiz(r)
+                // Elimizdeki olayları yeni rotaya oturt (yeni istek atmadan)
+                rotaOlaylari = RotaTrafigi.oturt(r, hamOlaylar)
+                olaylariCiz()
                 yonlendirici.baslat(r, ilk = false)
                 sonKonum?.let { yonlendirici.konumGeldi(it) }
             }.onFailure {
@@ -652,6 +749,205 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     override fun varildi() {
         simulasyon?.dur()
         b.root.postDelayed({ if (mod == Mod.SURUS) surusuBitir() }, 8000)
+    }
+
+    // ---------------------------------------------------------------- Trafik (4. aşama)
+
+    private fun trafigiSifirla() {
+        rotaOlaylari = emptyList()
+        hamOlaylar = emptyList()
+        kapaliBilinen.clear()
+        soylenenOlaylar.clear()
+        trafikBilinen = false
+        olaylariCiz()
+    }
+
+    private fun trafikEki(gecikme: Double): String {
+        if (!trafikAyar.hazir) return ""
+        if (!trafikBilinen) return if (trafikSorguluyor) " · trafik soruluyor…" else ""
+        val y = RotaTrafigi.gecikmeYazi(gecikme)
+        return if (y.isEmpty()) " · trafik akıcı" else " · trafik $y"
+    }
+
+    private fun onizlemeBilgisiniYaz() {
+        val r = rota ?: return
+        val g = RotaTrafigi.kalanGecikme(rotaOlaylari, 0.0)
+        val olaySayisi = rotaOlaylari.count { RotaTrafigi.soz(it) != null }
+        val olayYazi = if (olaySayisi > 0) {
+            val ilk = rotaOlaylari.first { RotaTrafigi.soz(it) != null }
+            "\n⚠ " + RotaTrafigi.kisaAd(ilk.olay.tur) +
+                (if (olaySayisi > 1) " ve ${olaySayisi - 1} olay daha" else "")
+        } else ""
+        b.altBilgi.text = "${Komutlar.mesafeYazi(r.toplam)} · ${Komutlar.sureYazi(r.sure + g)} · " +
+            "varış ${varisSaati(r.sure + g)}${trafikEki(g)}$olayYazi"
+    }
+
+    /** TomTom'dan rotadaki olayları al; kapalı yol ya da ciddi yoğunluk varsa rotayı değiştir. */
+    private fun trafigiYenile() {
+        if (!trafikAyar.hazir || trafikSorguluyor) return
+        val r = rota ?: return
+        val h = hedef ?: return
+        val surus = mod == Mod.SURUS
+        val k = sonKonum
+        val simdi = if (surus && k != null) Nokta(k.latitude, k.longitude) else r.noktalar.first()
+        val yon = if (surus && k != null && k.hasBearing() && k.speed > 3f) k.bearing else null
+        val ilerleme = if (surus) sonIlerleme else 0.0
+        val kacin = kapaliBilinen.toList()
+        val anahtar = trafikAyar.anahtar
+        trafikSorguluyor = true
+        if (mod == Mod.ONIZLEME) onizlemeBilgisiniYaz()
+        trafikIscisi.execute {
+            val s = runCatching {
+                TrafikPlani.degerlendir(anahtar, motor, r, h.nokta, simdi, yon, ilerleme, kacin)
+            }
+            runOnUiThread {
+                trafikSorguluyor = false
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (mod == Mod.SERBEST) return@runOnUiThread
+                if (rota !== r) {
+                    // Bu sırada rota değişti: yenisi için sor
+                    trafigiYenile()
+                    return@runOnUiThread
+                }
+                s.onSuccess { trafigiUygula(r, it) }
+                    .onFailure { e ->
+                        if (mod == Mod.ONIZLEME) onizlemeBilgisiniYaz()
+                        if ((e.message ?: "").contains("403") && !trafikHatasiGosterildi) {
+                            trafikHatasiGosterildi = true
+                            hata("TomTom anahtarı kabul edilmedi. Trafik düğmesine uzun basıp anahtarı kontrol et.")
+                        }
+                    }
+            }
+        }
+    }
+
+    private fun trafigiUygula(eski: Rota, s: TrafikPlani.Sonuc) {
+        trafikBilinen = true
+        hamOlaylar = s.hamOlaylar
+        kapaliBilinen.addAll(s.kapaliNoktalar)
+        var olaylar = s.olaylar
+        if (s.rota !== eski && mod == Mod.SURUS && simulasyon != null) {
+            // Deneme sürüşü eski rotada ilerliyor; rotayı değiştirme, sadece uyar
+            olaylar = RotaTrafigi.oturt(eski, s.hamOlaylar)
+            s.mesaj?.let { Toast.makeText(this, "Gerçek sürüşte: $it", Toast.LENGTH_LONG).show() }
+        } else if (s.rota !== eski) {
+            rota = s.rota
+            rotayiCiz(s.rota)
+            if (mod == Mod.SURUS) {
+                sonIlerleme = 0.0
+                yonlendirici.baslat(s.rota, ilk = false)
+            } else {
+                kameraySigdir(s.rota)
+            }
+        }
+        val rotaDegisti = rota === s.rota && s.rota !== eski
+        rotaOlaylari = olaylar
+        olaylariCiz()
+        if (rotaDegisti) s.mesaj?.let { m ->
+            if (mod == Mod.SURUS) seslendirici.konus(m, false)
+            Toast.makeText(this, m, Toast.LENGTH_LONG).show()
+        }
+        if (mod == Mod.SURUS) sonKonum?.let { yonlendirici.konumGeldi(it) }
+        else onizlemeBilgisiniYaz()
+    }
+
+    private fun olaylariCiz() {
+        val ck = olayCizgiKaynagi ?: return
+        val nk = olayNoktaKaynagi ?: return
+        val cizgiler = ArrayList<Feature>()
+        val noktalar = ArrayList<Feature>()
+        for (o in rotaOlaylari) {
+            val renk = RotaTrafigi.renk(o.olay)
+            val n = o.olay.noktalar
+            if (n.size >= 2) {
+                val f = Feature.fromGeometry(LineString.fromLngLats(n.map { Point.fromLngLat(it.lon, it.lat) }))
+                f.addStringProperty("renk", renk)
+                cizgiler.add(f)
+            }
+            val p = Feature.fromGeometry(Point.fromLngLat(n.first().lon, n.first().lat))
+            p.addStringProperty("renk", renk)
+            noktalar.add(p)
+        }
+        ck.setGeoJson(FeatureCollection.fromFeatures(cizgiler))
+        nk.setGeoJson(FeatureCollection.fromFeatures(noktalar))
+    }
+
+    /** TomTom trafik akış renklerini haritaya ekler (yazıların altına). */
+    private fun akisKatmaniniKur(stil: Style) {
+        if (!trafikAyar.hazir || !trafikAyar.katmanAcik) return
+        if (stil.getSource(AKIS) != null) return
+        val kareler = TileSet("2.2.0", TomTom.akisKaresi(trafikAyar.anahtar, gece()))
+        stil.addSource(RasterSource(AKIS, kareler, 256))
+        val katman = RasterLayer(AKIS, AKIS).withProperties(PropertyFactory.rasterOpacity(0.9f))
+        val ilkYazi = stil.layers.firstOrNull { it is SymbolLayer }?.id
+        if (ilkYazi != null) stil.addLayerBelow(katman, ilkYazi) else stil.addLayer(katman)
+    }
+
+    private fun akisKatmaniniKaldir(stil: Style) {
+        stil.removeLayer(AKIS)
+        stil.removeSource(AKIS)
+    }
+
+    private fun trafikDugmesiniGuncelle() {
+        b.trafikDugmesi.text = getString(
+            when {
+                !trafikAyar.hazir -> R.string.trafik
+                trafikAyar.katmanAcik -> R.string.trafik_acik
+                else -> R.string.trafik_kapali
+            }
+        )
+    }
+
+    private fun trafikDugmesineBasildi() {
+        if (!trafikAyar.hazir) {
+            anahtarPenceresi()
+            return
+        }
+        trafikAyar.katmanAcik = !trafikAyar.katmanAcik
+        map?.style?.let { st -> if (trafikAyar.katmanAcik) akisKatmaniniKur(st) else akisKatmaniniKaldir(st) }
+        trafikDugmesiniGuncelle()
+    }
+
+    private fun anahtarPenceresi() {
+        val dp = { v: Int -> TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt() }
+        val kutu = EditText(this).apply {
+            setText(trafikAyar.anahtar)
+            hint = "TomTom API anahtarı"
+            isSingleLine = true
+            textSize = 15f
+        }
+        val kap = LinearLayout(this).apply {
+            setPadding(dp(22), dp(4), dp(22), 0)
+            addView(kutu, LinearLayout.LayoutParams(-1, -2))
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Trafik bilgisi (TomTom)")
+            .setMessage(
+                "Trafik renkleri, kaza, yol çalışması ve kapalı yol uyarıları TomTom'dan gelir.\n\n" +
+                    "1. developer.tomtom.com'da ücretsiz hesap aç.\n" +
+                    "2. Panelde \"API Keys\" bölümündeki anahtarı kopyala.\n" +
+                    "3. Buraya yapıştırıp Kaydet'e bas.\n\n" +
+                    "Anahtar sadece bu telefonda saklanır. Silmek için kutuyu boşaltıp kaydet."
+            )
+            .setView(kap)
+            .setPositiveButton("Kaydet") { _, _ ->
+                trafikAyar.anahtar = kutu.text.toString()
+                trafikAyar.katmanAcik = true
+                trafikHatasiGosterildi = false
+                map?.style?.let { st ->
+                    akisKatmaniniKaldir(st)
+                    akisKatmaniniKur(st)
+                }
+                trafikDugmesiniGuncelle()
+                if (trafikAyar.hazir) trafigiYenile() else trafigiSifirla()
+            }
+            .setNeutralButton("Siteyi aç") { _, _ ->
+                runCatching {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://developer.tomtom.com/")))
+                }
+            }
+            .setNegativeButton("Vazgeç", null)
+            .show()
     }
 
     // ---------------------------------------------------------------- Yardımcılar
@@ -704,6 +1000,8 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         if (konumMotoruCalisiyor) gercekMotor?.removeLocationUpdates(konumDinleyici)
         seslendirici.kapat()
         isci.shutdownNow()
+        trafikIscisi.shutdownNow()
+        b.root.removeCallbacks(trafikYenileyici)
         veriIscisi.shutdown()
         b.mapView.onDestroy()
         super.onDestroy()

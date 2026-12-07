@@ -175,6 +175,17 @@
         app:layout_constraintTop_toBottomOf="@id/ustAlan"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/trafikDugmesi"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="12dp"
+        android:text="@string/trafik"
+        android:textSize="12sp"
+        app:layout_constraintTop_toBottomOf="@id/yonDugmesi"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <!-- Hız paneli -->
     <LinearLayout
         android:id="@+id/hizPaneli"

@@ -3,8 +3,6 @@ package com.bee.barbarosreis.rota
 import android.content.Context
 import com.valhalla.valhalla.Valhalla
 import com.valhalla.valhalla.config.ValhallaConfigFactory
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.File
 
 /**
@@ -32,20 +30,9 @@ class ValhallaMotoru(private val context: Context, private val tar: File) : Rota
         valhalla = null
     }
 
-    override fun hesapla(bas: Nokta, hedef: Nokta, yon: Float?): Rota {
-        val b = JSONObject().put("lat", bas.lat).put("lon", bas.lon)
-        if (yon != null) {
-            b.put("heading", ((yon.toInt() % 360) + 360) % 360)
-            b.put("heading_tolerance", 60)
-        }
-        val h = JSONObject().put("lat", hedef.lat).put("lon", hedef.lon)
-        val istek = JSONObject()
-            .put("locations", JSONArray().put(b).put(h))
-            .put("costing", "auto")
-            .put("format", "osrm")
-            .put("shape_format", "polyline6")
-            .put("directions_options", JSONObject().put("units", "kilometers"))
-        val cevap = synchronized(this) { motor().routeRaw(istek.toString()) }
+    override fun hesapla(bas: Nokta, hedef: Nokta, yon: Float?, kacin: List<Nokta>): Rota {
+        val istek = ValhallaIstegi.olustur(bas, hedef, yon, kacin)
+        val cevap = synchronized(this) { motor().routeRaw(istek) }
         return OsrmCozucu.coz(cevap)
     }
 }
@@ -57,21 +44,30 @@ class ValhallaMotoru(private val context: Context, private val tar: File) : Rota
 class KarmaMotor(
     private val yerel: () -> ValhallaMotoru?,
     private val internet: RotaMotoru = OsrmMotoru(),
+    private val internetKacinan: RotaMotoru = InternetValhalla(),
 ) : RotaMotoru {
 
     @Volatile var sonKaynak: String = ""
         private set
 
-    override fun hesapla(bas: Nokta, hedef: Nokta, yon: Float?): Rota {
+    override fun hesapla(bas: Nokta, hedef: Nokta, yon: Float?, kacin: List<Nokta>): Rota {
         val v = yerel()
         if (v != null) {
-            val ilk = runCatching { v.hesapla(bas, hedef, yon) }
+            val ilk = runCatching { v.hesapla(bas, hedef, yon, kacin) }
             ilk.getOrNull()?.let { sonKaynak = "telefon"; return it }
             // Telefon içi motor bulamadıysa (ör. Türkiye dışı) internete düş
-            val ikinci = runCatching { internet.hesapla(bas, hedef, yon) }
+            val ikinci = runCatching { internetHesapla(bas, hedef, yon, kacin) }
             ikinci.getOrNull()?.let { sonKaynak = "internet"; return it }
             throw ilk.exceptionOrNull() ?: IllegalStateException("Rota bulunamadı")
         }
-        return internet.hesapla(bas, hedef, yon).also { sonKaynak = "internet" }
+        return internetHesapla(bas, hedef, yon, kacin).also { sonKaynak = "internet" }
+    }
+
+    /** Kaçınılacak yer varsa internetteki Valhalla; o olmazsa düz OSRM. */
+    private fun internetHesapla(bas: Nokta, hedef: Nokta, yon: Float?, kacin: List<Nokta>): Rota {
+        if (kacin.isNotEmpty()) {
+            runCatching { internetKacinan.hesapla(bas, hedef, yon, kacin) }.getOrNull()?.let { return it }
+        }
+        return internet.hesapla(bas, hedef, yon, kacin)
     }
 }

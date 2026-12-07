@@ -16,4 +16,7 @@
     <string name="ses_acik">Ses açık</string>
     <string name="ses_kapali">Ses kapalı</string>
     <string name="deneme_hiz">%1$d km/sa</string>
+    <string name="trafik">Trafik</string>
+    <string name="trafik_acik">Trafik: açık</string>
+    <string name="trafik_kapali">Trafik: kapalı</string>
 </resources>
