@@ -1313,6 +1313,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         }
         p.menu.add(0, 8, 7, if (HataKaydi.bos) "Hata kaydı" else "Hata kaydı •")
         p.menu.add(0, 9, 8, "Arka planda çalışma" + if (pilKisitli()) " •" else "")
+        p.menu.add(0, 10, 9, "Sesli yönlendirme: " + if (seslendirici.kayitliSes) "Yazgı" else "Telefonun sesi")
         p.setOnMenuItemClickListener {
             when (it.itemId) {
                 1 -> veriPenceresi()
@@ -1327,10 +1328,28 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
                 7 -> bildirimlerim()
                 8 -> hataKaydiPenceresi()
                 9 -> pilAyariniSor(ilkSefer = false)
+                10 -> sesPenceresi()
             }
             true
         }
         p.show()
+    }
+
+    private fun sesPenceresi() {
+        if (!seslendirici.kayitliVar) {
+            Toast.makeText(this, "Kayıtlı ses bu sürümde açılamadı; telefonun sesi kullanılıyor", Toast.LENGTH_LONG).show()
+            return
+        }
+        val secenekler = arrayOf("Yazgı (kadın, insancıl ses)", "Telefonun Türkçe sesi")
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Sesli yönlendirme")
+            .setSingleChoiceItems(secenekler, if (seslendirici.kayitliSes) 0 else 1) { d, i ->
+                seslendirici.kayitliSes = i == 0
+                d.dismiss()
+                if (!seslendirici.sessiz) seslendirici.konus("300 metre sonra sağa dönün. Sağdaki iki şeridi kullanın.", true)
+            }
+            .setNegativeButton("Kapat", null)
+            .show()
     }
 
     private fun gorunumPenceresi() {

@@ -48,6 +48,8 @@ android {
     }
     buildFeatures { viewBinding = true }
     testOptions { unitTests.isReturnDefaultValues = true }
+    // Kayıtlı komut sesleri sıkıştırılmadan paketlensin (assets.openFd ile okunur)
+    androidResources { noCompress += "ogg" }
     packaging {
         // MapLibre ve Valhalla aynı C++ kütüphanesini getirebilir
         jniLibs { pickFirsts += "**/libc++_shared.so" }

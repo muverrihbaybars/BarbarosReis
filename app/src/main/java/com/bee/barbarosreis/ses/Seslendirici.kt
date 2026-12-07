@@ -10,12 +10,15 @@ import android.speech.tts.Voice
 import java.util.Locale
 
 /**
- * Geçici ses: telefonun Türkçe yapay sesi (2. aşama).
+ * Sesli yönlendirme. Varsayılan: kayıtlı insancıl ses (yazgı-tts-1, kadın 1; [KayitliSes]);
+ * kayıtta olmayan yol adları ve tercih edilirse bütün cümleler telefonun Türkçe sesiyle.
  * Konuşurken müzik kısılır (ducking), bitince eski seviyesine döner.
- * 3. aşamada sabit komutlar kayıtlı insancıl seslerle değişecek.
  */
 class Seslendirici(context: Context, private val hazir: (Boolean) -> Unit) :
     TextToSpeech.OnInitListener {
+
+    private val ayar = context.getSharedPreferences("ayar", Context.MODE_PRIVATE)
+    private val onbellekKlasoru = context.cacheDir
 
     private val ses = context.getSystemService(AudioManager::class.java)
     private val nitelik = AudioAttributes.Builder()
@@ -29,13 +32,15 @@ class Seslendirici(context: Context, private val hazir: (Boolean) -> Unit) :
 
     private val tts = TextToSpeech(context.applicationContext, this)
     private var calisiyor = false
+    private val sentezBekleyen = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CountDownLatch>()
+    private val kayitli = KayitliSes(context, nitelik) { metin -> sentezle(metin) }
     /** Çalınmayı bekleyen cümleler; hepsi bitince müzik eski sesine döner. */
     private val bekleyenler = HashSet<String>()
     private var sayac = 0
     var sessiz = false
         set(v) {
             field = v
-            if (v) tts.stop()
+            if (v) { tts.stop(); kayitli.durdur() }
         }
 
     override fun onInit(durum: Int) {
@@ -78,12 +83,44 @@ class Seslendirici(context: Context, private val hazir: (Boolean) -> Unit) :
 
     @Synchronized
     private fun bitti(id: String?) {
+        if (id != null && id.startsWith("sentez-")) { sentezBekleyen.remove(id)?.countDown(); return }
         bekleyenler.remove(id)
         if (bekleyenler.isEmpty()) ses.abandonAudioFocusRequest(odak)
     }
 
+    /** Telefonun sesiyle metni WAV'a yazar (yol adları için); KayitliSes'in iş parçacığında çağrılır. */
+    private fun sentezle(metin: String): java.io.File? {
+        if (!calisiyor) return null
+        val id = "sentez-${System.nanoTime()}"
+        val f = java.io.File(onbellekKlasoru, "$id.wav")
+        val l = java.util.concurrent.CountDownLatch(1)
+        sentezBekleyen[id] = l
+        val r = tts.synthesizeToFile(metin, null, f, id)
+        if (r == TextToSpeech.ERROR) { sentezBekleyen.remove(id); return null }
+        if (!l.await(4, java.util.concurrent.TimeUnit.SECONDS)) { sentezBekleyen.remove(id); f.delete(); return null }
+        return f.takeIf { it.length() > 44 }
+    }
+
+    /** Kayıtlı insancıl ses mi (varsayılan), telefonun sesi mi. */
+    var kayitliSes: Boolean
+        get() = kayitli.hazir && ayar.getString("ses", "kayitli") == "kayitli"
+        set(v) { ayar.edit().putString("ses", if (v) "kayitli" else "telefon").apply() }
+
+    val kayitliVar: Boolean get() = kayitli.hazir
+
     /** acil = true ise kuyruktaki eski cümleleri silip hemen konuşur. */
     fun konus(metin: String, acil: Boolean = false) {
+        if (sessiz) return
+        if (kayitliSes && kayitli.uygun(metin)) {
+            if (acil) tts.stop()
+            kayitli.konus(metin, acil) { telefonla(metin, false) }
+            return
+        }
+        if (acil) kayitli.durdur()
+        telefonla(metin, acil)
+    }
+
+    private fun telefonla(metin: String, acil: Boolean) {
         if (!calisiyor || sessiz) return
         val id = "br-${sayac++}"
         synchronized(this) {
@@ -106,6 +143,7 @@ class Seslendirici(context: Context, private val hazir: (Boolean) -> Unit) :
     }
 
     fun kapat() {
+        kayitli.kapat()
         tts.stop()
         tts.shutdown()
         ses.abandonAudioFocusRequest(odak)

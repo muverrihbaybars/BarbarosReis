@@ -105,7 +105,9 @@ object Komutlar {
             val tam = yarim / 2
             if (yarim % 2 == 0) "$tam kilometre" else "$tam buçuk kilometre"
         }
-        else -> "${(d / 1000).roundToInt()} kilometre"
+        d < 59500 -> "${(d / 1000).roundToInt()} kilometre"
+        d < 97500 -> "${(d / 5000).roundToInt() * 5} kilometre"   // kayıtlı seste 60-95 km beşer
+        else -> "${(d / 10000).roundToInt() * 10} kilometre"      // 100 km üstü onar
     }
 
     /** Ekran için mesafe: "350 m", "1,4 km". */
@@ -116,7 +118,9 @@ object Komutlar {
     }
 
     fun sureSoz(sn: Double): String {
-        val dk = ceil(sn / 60.0).toInt().coerceAtLeast(1)
+        var dk = ceil(sn / 60.0).toInt().coerceAtLeast(1)
+        // Bir saatten uzunda beş dakikaya, altı saatten uzunda yarım saate yuvarla (kayıtlı ses)
+        if (dk >= 60) dk = if (dk < 360) ((dk + 2) / 5) * 5 else ((dk + 15) / 30) * 30
         return if (dk < 60) "$dk dakika"
         else if (dk % 60 == 0) "${dk / 60} saat"
         else "${dk / 60} saat ${dk % 60} dakika"
