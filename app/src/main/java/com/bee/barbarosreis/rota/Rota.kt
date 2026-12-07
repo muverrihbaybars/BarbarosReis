@@ -53,6 +53,28 @@ class Rota(
 
     fun hizSiniri(parca: Int): Int =
         if (hizSinirlari.isEmpty()) 0 else hizSinirlari[parca.coerceIn(0, hizSinirlari.size - 1)]
+
+    /** Rotanın başından s metre ilerideki nokta ve o noktadaki gidiş yönü (derece). */
+    class RotaNoktasi(val nokta: Nokta, val yon: Double, val parca: Int)
+
+    fun noktaAt(s: Double): RotaNoktasi {
+        val b = birikimli
+        if (noktalar.size < 2) return RotaNoktasi(noktalar.first(), 0.0, 0)
+        val m = s.coerceIn(0.0, toplam)
+        var i = java.util.Arrays.binarySearch(b, m)
+        if (i < 0) i = -i - 2
+        i = i.coerceIn(0, b.size - 2)
+        // Sıfır uzunluklu parçaları atla (yön hesaplanamaz)
+        while (i < b.size - 2 && b[i + 1] - b[i] < 0.01) i++
+        val a = noktalar[i]
+        val c = noktalar[i + 1]
+        val uz = b[i + 1] - b[i]
+        val t = if (uz > 0) ((m - b[i]) / uz).coerceIn(0.0, 1.0) else 0.0
+        return RotaNoktasi(
+            Nokta(a.lat + (c.lat - a.lat) * t, a.lon + (c.lon - a.lon) * t),
+            Geo.yon(a, c), i
+        )
+    }
 }
 
 object Geo {

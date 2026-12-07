@@ -40,6 +40,36 @@ class Yonlendirici(private val d: Dinleyici) {
     var rota: Rota? = null
         private set
 
+    companion object {
+        /** Tünel tahmininden gelen konumların sağlayıcı adı. */
+        const val TAHMIN = "tahmin"
+
+        /** Rotanın s. metresinde, rota yönüne bakan bir konum. */
+        fun rotadaKonum(r: Rota, s: Double, hiz: Float, dogruluk: Float, saglayici: String): Location {
+            val n = r.noktaAt(s)
+            return Location(saglayici).apply {
+                latitude = n.nokta.lat
+                longitude = n.nokta.lon
+                bearing = n.yon.toFloat()
+                speed = hiz
+                accuracy = dogruluk
+                time = System.currentTimeMillis()
+                elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
+            }
+        }
+    }
+
+    /** Son konumun rotaya oturtulmuş hâli (ok yoldan kaymasın); rotadan uzaksa null. */
+    var oturtulmus: Location? = null
+        private set
+
+    /** Son konum rotanın üstünde miydi? */
+    var rotada = false
+        private set
+
+    /** Rotanın başından kaç metre ilerlendi. */
+    val ilerlemeMetre: Double get() = ilerleme
+
     private var ilerleme = 0.0
     private var parca = 0
     private var konusulanlar = IntArray(0)
@@ -68,6 +98,8 @@ class Yonlendirici(private val d: Dinleyici) {
         asimSayac = 0
         asimSoylendi = false
         sonSinir = 0
+        rotada = false
+        oturtulmus = null
         konusulanlar = r.adimlar.indices
             .filter { it > 0 && Komutlar.eylem(r.adimlar[it]) != null }
             .toIntArray()
@@ -81,16 +113,22 @@ class Yonlendirici(private val d: Dinleyici) {
 
     fun bitir() {
         rota = null
+        rotada = false
+        oturtulmus = null
     }
 
     fun konumGeldi(k: Location) {
+        oturtulmus = null
         val r = rota ?: return
         if (varisSoylendi) return
         val n = r.noktalar.size
+        val tahmin = k.provider == TAHMIN
 
-        // GPS zayıf mı?
+        // GPS zayıf mı? (Tünel tahmini sürerken söylenmez.)
         val dogruluk = if (k.hasAccuracy()) k.accuracy.toDouble() else 20.0
-        if (dogruluk > 50) {
+        if (tahmin) {
+            zayifGps = 0
+        } else if (dogruluk > 50) {
             zayifGps++
             if (zayifGps >= 15 && !zayifSoylendi) {
                 zayifSoylendi = true
@@ -118,6 +156,7 @@ class Yonlendirici(private val d: Dinleyici) {
 
         val esik = 30.0 + min(dogruluk, 40.0)
         if (enIyi > esik) {
+            rotada = false
             if (dogruluk < 60) disarida++
             val simdi = SystemClock.elapsedRealtime()
             if (disarida >= 3 && simdi - sonYenidenHesap > 10_000) {
@@ -128,8 +167,25 @@ class Yonlendirici(private val d: Dinleyici) {
             return
         }
         disarida = 0
-        parca = enJ
-        ilerleme = r.birikimli[enJ] + enT * (r.birikimli[enJ + 1] - r.birikimli[enJ])
+        rotada = true
+        // Geri gitme: GPS titremesiyle ok birkaç metre geri sıçramasın
+        val yeni = r.birikimli[enJ] + enT * (r.birikimli[enJ + 1] - r.birikimli[enJ])
+        if (yeni < ilerleme && ilerleme - yeni < 15 && enJ >= parca - 1) {
+            // Aynı yerde titreme: ilerlemeyi koru
+        } else {
+            parca = enJ
+            ilerleme = yeni
+        }
+
+        // Yola oturtma: yeterince yakınsa ok rotanın üstüne, rota yönünde çizilir
+        val oturtEsik = 12.0 + min(dogruluk, 30.0)
+        if (enIyi <= oturtEsik || tahmin) {
+            val hizMs = if (k.hasSpeed()) k.speed else 0f
+            oturtulmus = rotadaKonum(r, ilerleme, hizMs, k.accuracy, k.provider ?: "gps").also {
+                it.time = k.time
+                it.elapsedRealtimeNanos = k.elapsedRealtimeNanos
+            }
+        }
 
         val kalanMesafe = r.toplam - ilerleme
         val kalanSure = kalanSureHesapla(r)
@@ -139,8 +195,10 @@ class Yonlendirici(private val d: Dinleyici) {
         val sinir = r.hizSiniri(enJ)
         if (sinir != sonSinir) { sonSinir = sinir; asimSoylendi = false; asimSayac = 0 }
         val kmh = if (k.hasSpeed()) k.speed * 3.6 else 0.0
-        val asim = sinir > 0 && kmh > sinir + max(5.0, sinir * 0.1)
-        if (asim) {
+        val asim = !tahmin && sinir > 0 && kmh > sinir + max(5.0, sinir * 0.1)
+        if (tahmin) {
+            // Tahmini hızla uyarı verilmez
+        } else if (asim) {
             asimSayac++
             if (asimSayac >= 4 && !asimSoylendi) {
                 asimSoylendi = true

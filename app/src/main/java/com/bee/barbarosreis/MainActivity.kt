@@ -13,6 +13,7 @@ import com.bee.barbarosreis.harita.Gunes
 import android.location.Location
 import android.os.Bundle
 import android.os.Looper
+import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.util.TypedValue
 import android.view.View
@@ -99,6 +100,8 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     private companion object {
         const val AKIS = "trafik-akis"
         const val TRAFIK_ARALIK = 5 * 60 * 1000L
+        /** Tünel tahmininin en fazla gidebileceği yol (m); Türkiye'nin en uzun tünelleri ~15 km. */
+        const val TUNEL_EN_FAZLA = 16_000.0
     }
 
     private enum class Mod { SERBEST, ONIZLEME, SURUS }
@@ -147,6 +150,19 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     private var trafikBilinen = false
     private var trafikHatasiGosterildi = false
     private var sonIlerleme = 0.0
+    // Tünel tahmini: GPS kesilince son hızla rota boyunca ilerleme
+    private var sonIyiKonumZamani = 0L
+    private var tabanIlerleme = 0.0
+    private var tabanHiz = 0f
+    private var tahminde = false
+    private val tunelBekcisi = object : Runnable {
+        override fun run() {
+            if (mod != Mod.SURUS || simulasyon != null) return
+            tuneliDenetle()
+            b.root.postDelayed(this, 1000)
+        }
+    }
+
     private val trafikYenileyici = object : Runnable {
         override fun run() {
             if (mod != Mod.SURUS) return
@@ -503,12 +519,60 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     }
 
     private fun konumIsle(k: Location) {
+        val tahmin = k.provider == Yonlendirici.TAHMIN
+        val iyi = !k.hasAccuracy() || k.accuracy <= 50f
+        if (mod == Mod.SURUS && simulasyon == null && !tahmin) {
+            if (tahminde && !iyi) {
+                // Tünelde gelen kötü konum tahmini bozmasın
+                b.dogruluk.text = getString(R.string.dogruluk, k.accuracy.roundToInt())
+                return
+            }
+            if (iyi) {
+                if (tahminde) tahminde = false
+                sonIyiKonumZamani = SystemClock.elapsedRealtime()
+            }
+        }
         sonKonum = k
         val kmh = if (k.hasSpeed()) (k.speed * 3.6f).roundToInt() else 0
         b.hiz.text = kmh.toString()
-        b.dogruluk.text = getString(R.string.dogruluk, k.accuracy.roundToInt())
-        if (mod == Mod.SURUS) yonlendirici.konumGeldi(k)
+        b.dogruluk.text = if (tahmin) getString(R.string.tunel_tahmini)
+            else getString(R.string.dogruluk, k.accuracy.roundToInt())
+        if (mod == Mod.SURUS) {
+            yonlendirici.konumGeldi(k)
+            if (!tahmin && iyi && yonlendirici.rotada) {
+                tabanIlerleme = yonlendirici.ilerlemeMetre
+                tabanHiz = if (k.hasSpeed()) k.speed else 0f
+            }
+            // Ok: rotaya oturtulmuş konum; rotadan uzaksa ham konum
+            val lc = map?.locationComponent
+            if (lc != null && lc.isLocationComponentActivated) {
+                lc.forceLocationUpdate(yonlendirici.oturtulmus ?: k)
+            }
+        }
         geceyiDenetle()
+    }
+
+    /**
+     * GPS 3 saniyedir iyi konum vermiyorsa (tünel, köprü altı, kapalı otopark)
+     * ve son konum rotadaysa, son hızla rota boyunca ilerlemeyi tahmin eder.
+     */
+    private fun tuneliDenetle() {
+        val r = rota ?: return
+        if (sonIyiKonumZamani == 0L) return
+        val gecen = (SystemClock.elapsedRealtime() - sonIyiKonumZamani) / 1000.0
+        if (gecen < 3.0 || tabanHiz < 4f) return // ~15 km/sa altında tahmin yok
+        val yol = tabanHiz * gecen
+        if (yol > TUNEL_EN_FAZLA || gecen > 20 * 60) {
+            if (tahminde) {
+                tahminde = false
+                b.dogruluk.text = getString(R.string.gps_yok)
+            }
+            return
+        }
+        val s = tabanIlerleme + yol
+        if (s >= r.toplam - 30) return
+        tahminde = true
+        konumIsle(Yonlendirici.rotadaKonum(r, s, tabanHiz, 30f, Yonlendirici.TAHMIN))
     }
 
     private fun takibeGec() {
@@ -721,20 +785,25 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         b.yonDugmesi.text = getString(R.string.yon_gidis)
         takibeGec()
 
+        // Sürüşte oku biz çizeriz (yola oturtulmuş konumla)
+        val lc = map?.locationComponent
+        if (lc != null && lc.isLocationComponentActivated) lc.locationEngine = null
+        tahminde = false
+        sonIyiKonumZamani = 0L
+        tabanHiz = 0f
+        tabanIlerleme = 0.0
+        b.root.removeCallbacks(tunelBekcisi)
+
         if (deneme) {
-            val lc = map?.locationComponent
-            if (lc != null && lc.isLocationComponentActivated) lc.locationEngine = null
-            val s = Simulasyon(r) { k ->
-                if (lc != null && lc.isLocationComponentActivated) lc.forceLocationUpdate(k)
-                konumIsle(k)
-            }
+            val s = Simulasyon(r) { k -> konumIsle(k) }
             simulasyon = s
             b.denemeDugmesi.visibility = View.VISIBLE
             b.denemeDugmesi.text = getString(R.string.deneme_hiz, s.hizKmsa)
             s.basla()
         } else {
             b.denemeDugmesi.visibility = View.GONE
-            sonKonum?.let { yonlendirici.konumGeldi(it) }
+            sonKonum?.let { konumIsle(it) }
+            b.root.postDelayed(tunelBekcisi, 1000)
         }
         geriyiGuncelle()
     }
@@ -742,11 +811,14 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     private fun surusuBitir() {
         SurusServisi.durdur(this)
         b.root.removeCallbacks(trafikYenileyici)
+        b.root.removeCallbacks(tunelBekcisi)
+        tahminde = false
         simulasyon?.dur()
-        if (simulasyon != null) {
-            val lc = map?.locationComponent
-            if (lc != null && lc.isLocationComponentActivated) lc.locationEngine = gercekMotor
-            simulasyon = null
+        simulasyon = null
+        val lc = map?.locationComponent
+        if (lc != null && lc.isLocationComponentActivated) {
+            lc.locationEngine = gercekMotor
+            sonKonum?.let { lc.forceLocationUpdate(it) }
         }
         yonlendirici.bitir()
         b.hizSiniri.visibility = View.GONE
@@ -1080,6 +1152,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     private fun bildirimiGuncelle(d: Yonlendirici.Durum) {
         val baslik = listOf(d.mesafe, d.komut).filter { it.isNotBlank() }.joinToString(" · ")
         val metin = buildString {
+            if (d.hizSiniri > 0) append("Sınır ").append(d.hizSiniri).append(if (d.asim) " ⚠ · " else " · ")
             if (d.yolAdi.isNotBlank()) append(d.yolAdi).append(" · ")
             if (d.kalanMesafe > 0) append("kalan ").append(Komutlar.mesafeYazi(d.kalanMesafe))
                 .append(" · varış ").append(varisSaati(d.kalanSure))

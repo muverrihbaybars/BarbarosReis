@@ -3,6 +3,7 @@
     <string name="kmsa">km/sa</string>
     <string name="gps_bekleniyor">GPS bekleniyor…</string>
     <string name="gps_yok">GPS sinyali yok</string>
+    <string name="tunel_tahmini">Tünel · tahmini konum</string>
     <string name="dogruluk">± %1$d m</string>
     <string name="ortala">Konumuma dön</string>
     <string name="yon_gidis">Gidiş yönü yukarı</string>

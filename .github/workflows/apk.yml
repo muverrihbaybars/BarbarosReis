@@ -32,7 +32,7 @@ jobs:
           set -o pipefail
           ./gradlew testDebugUnitTest --no-daemon 2>&1 | tee derleme.log
           for f in app/build/test-results/testDebugUnitTest/*.xml; do
-            OZET=$(grep -h -E "sınırlar|şerit noktaları" "$f" | head -5 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')
+            OZET=$(grep -h -E "sınırlar|şerit noktaları|Rotada nokta" "$f" | head -5 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')
             [ -n "$OZET" ] && echo "::notice title=Deneme çıktısı::${OZET}"
           done; true
 
