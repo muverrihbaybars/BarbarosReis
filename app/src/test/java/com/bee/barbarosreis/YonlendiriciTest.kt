@@ -100,14 +100,19 @@ class YonlendiriciTest {
         herManevraSoylendi(r, d, "100→35 km/sa")
     }
 
-    @Test fun ayniCumleIkiKezSoylenmez() {
+    @Test fun ayniCumleKisaArayaTekrarlanmaz() {
         val r = OsrmCozucu.coz(oku("valhalla_gumusova_duzce.json"))
         val d = sur(r) { 60.0 }
         // Aynı manevra ve aynı mesafe cümlesi art arda tekrarlanmamalı
+        // Aynı cümle 100 m içinde iki kez söylenmemeli (iki ayrı ama aynı adlı dönüş olabilir)
         val sozler = d.sozler.filter { !it.metin.startsWith("Hız sınırı") }
-        for (i in 1 until sozler.size) {
-            assertTrue("tekrar: ${sozler[i].metin}", sozler[i].metin != sozler[i - 1].metin)
+        val tekrar = ArrayList<String>()
+        for (i in sozler.indices) for (j in i + 1 until sozler.size) {
+            if (sozler[j].ilerleme - sozler[i].ilerleme > 100) break
+            if (sozler[i].metin == sozler[j].metin) tekrar.add("${sozler[i].ilerleme.toInt()}→${sozler[j].ilerleme.toInt()} m: ${sozler[i].metin}")
         }
+        println("Tekrar denetimi: ${sozler.size} cümle, tekrar ${tekrar.size} $tekrar")
+        assertTrue("tekrar: $tekrar", tekrar.isEmpty())
     }
 
     // ------------------------------------------------ Elle kurulmuş düz rota

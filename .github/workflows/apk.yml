@@ -24,7 +24,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
 
       - name: Denemeler (rota çözücü)
         run: |
@@ -32,7 +32,7 @@ jobs:
           set -o pipefail
           ./gradlew testDebugUnitTest --no-daemon 2>&1 | tee derleme.log
           for f in app/build/test-results/testDebugUnitTest/*.xml; do
-            OZET=$(grep -h -E "sınırlar|şerit noktaları|Rotada nokta|tests=" "$f" | head -5 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')
+            OZET=$(grep -h -E "sınırlar|şerit noktaları|Rotada nokta|manevra,|Tekrar denetimi|tests=" "$f" | head -9 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')
             [ -n "$OZET" ] && echo "::notice title=Deneme çıktısı::${OZET}"
           done; true
 
