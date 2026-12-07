@@ -50,7 +50,7 @@ jobs:
       - name: Sürüm sayfasına koy (telefondan indirmek için)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.4.${{ github.run_number }}
-          name: Barbaros Reis 0.4.${{ github.run_number }}
-          body: "4. aşama: TomTom trafik renkleri, rotadaki kaza / yol çalışması / kapalı yol uyarıları, trafiğe göre varış saati, kapalı yoldan kaçınma ve daha hızlı yol. Anahtar için haritadaki Trafik düğmesi. Çevrimdışı harita (3. aşama) arama kutusundaki ⋮ düğmesinde."
+          tag_name: v0.5.${{ github.run_number }}
+          name: Barbaros Reis 0.5.${{ github.run_number }}
+          body: "0.5: okunur lacivert arayüz (gece/gündüz yazılar hep görünür), gün batımına göre kendiliğinden gece haritası (⋮ → Harita görünümü), ekran kapalıyken sesli yönlendirme ve bildirimde sıradaki dönüş, Ev / İş ve son gidilen yerler (arama kutusuna dokun; kaydetmek için ☆). Trafik anahtarı: Trafik düğmesi ya da ⋮ menüsü."
           files: BarbarosReis-${{ github.run_number }}.apk

@@ -1,7 +1,32 @@
 <resources>
-    <style name="Theme.BarbarosReis" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/deniz</item>
-        <item name="colorSecondary">@color/altin</item>
+    <!-- Bütün Material renkleri elle verildi; telefonun gece modu arayüz renklerini değiştirmez. -->
+    <style name="Theme.BarbarosReis" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/altin</item>
+        <item name="colorOnPrimary">@color/lacivert</item>
+        <item name="colorPrimaryContainer">@color/altin</item>
+        <item name="colorOnPrimaryContainer">@color/lacivert</item>
+        <item name="colorSecondary">#9FB8D9</item>
+        <item name="colorOnSecondary">@color/lacivert</item>
+        <item name="colorSecondaryContainer">@color/deniz_acik</item>
+        <item name="colorOnSecondaryContainer">@color/yazi</item>
+        <item name="colorTertiary">@color/altin</item>
+        <item name="colorOnTertiary">@color/lacivert</item>
+        <item name="colorSurface">@color/lacivert</item>
+        <item name="colorOnSurface">@color/yazi</item>
+        <item name="colorOnSurfaceVariant">@color/yazi_soluk</item>
+        <item name="colorSurfaceContainerLowest">@color/lacivert</item>
+        <item name="colorSurfaceContainerLow">@color/lacivert</item>
+        <item name="colorSurfaceContainer">@color/deniz</item>
+        <item name="colorSurfaceContainerHigh">@color/deniz</item>
+        <item name="colorSurfaceContainerHighest">@color/deniz_acik</item>
+        <item name="colorOutline">#6F86A6</item>
+        <item name="android:colorBackground">@color/lacivert</item>
+        <item name="android:textColorPrimary">@color/yazi</item>
+        <item name="android:textColorSecondary">@color/yazi_soluk</item>
+        <item name="android:textColorHint">@color/yazi_soluk</item>
+        <item name="colorControlNormal">@color/yazi_soluk</item>
+        <item name="colorControlActivated">@color/altin</item>
         <item name="android:statusBarColor">@color/lacivert</item>
+        <item name="android:navigationBarColor">@color/lacivert</item>
     </style>
 </resources>

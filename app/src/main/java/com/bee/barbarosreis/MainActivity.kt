@@ -6,6 +6,10 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.net.Uri
+import android.os.Build
+import android.widget.PopupMenu
+import com.bee.barbarosreis.arama.Kayitlar
+import com.bee.barbarosreis.harita.Gunes
 import android.location.Location
 import android.os.Bundle
 import android.os.Looper
@@ -117,6 +121,10 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     private val isci = Executors.newSingleThreadExecutor()
     private val veriIscisi = Executors.newSingleThreadExecutor()
     private var veriSorulduMu = false
+    private lateinit var kayitlar: Kayitlar
+    private var aktifGece: Boolean? = null
+    private var sonGeceKontrol = 0L
+    private var sonBildirim = ""
     private val yonlendirici = Yonlendirici(this)
     private lateinit var seslendirici: Seslendirici
 
@@ -150,6 +158,11 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         if (sonuc.values.any { it }) konumuBaslat()
         else Toast.makeText(this, R.string.izin_yok, Toast.LENGTH_LONG).show()
     }
+
+    /** Bildirim izni (Android 13+): ekran kapalıyken sıradaki dönüş bildirimde görünsün. */
+    private val bildirimIzniIste = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
 
     private val konumDinleyici = object : LocationEngineCallback<LocationEngineResult> {
         override fun onSuccess(result: LocationEngineResult?) {
@@ -188,6 +201,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         depo = VeriDeposu(this)
         indirici = Indirici(this, depo)
         trafikAyar = TrafikAyar(this)
+        kayitlar = Kayitlar(this)
         yerelVeriyiAc()
 
         b.mapView.onCreate(savedInstanceState)
@@ -219,7 +233,12 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         }
         b.aramaKutusu.doAfterTextChanged {
             b.aramaTemizle.visibility = if (it.isNullOrEmpty()) View.GONE else View.VISIBLE
+            if (it.isNullOrEmpty() && b.aramaKutusu.hasFocus()) kisayollariGoster()
         }
+        b.aramaKutusu.setOnFocusChangeListener { _, odak ->
+            if (odak && b.aramaKutusu.text.isNullOrEmpty() && mod != Mod.SURUS) kisayollariGoster()
+        }
+        b.kaydetDugmesi.setOnClickListener { kaydetPenceresi() }
         b.aramaTemizle.setOnClickListener {
             b.aramaKutusu.setText("")
             sonuclariKapat()
@@ -238,10 +257,11 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             }
         }
         b.iptalDugmesi.setOnClickListener { onizlemeyiKapat() }
-        b.veriDugmesi.setOnClickListener { veriPenceresi() }
+        b.veriDugmesi.setOnClickListener { menuyuAc(it) }
         b.trafikDugmesi.setOnClickListener { trafikDugmesineBasildi() }
         b.trafikDugmesi.setOnLongClickListener { anahtarPenceresi(); true }
         trafikDugmesiniGuncelle()
+        if (SurusServisi.bitirIstegiMi(intent)) SurusServisi.durdur(this)
         b.sesDugmesi.setOnClickListener {
             seslendirici.sessiz = !seslendirici.sessiz
             b.sesDugmesi.text = getString(if (seslendirici.sessiz) R.string.ses_kapali else R.string.ses_acik)
@@ -250,18 +270,51 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
 
     // ---------------------------------------------------------------- Harita
 
-    private fun gece(): Boolean =
+    private fun telefonGece(): Boolean =
         (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
 
+    /** Harita görünümü tercihi: "oto" (güneşe göre), "gunduz", "gece". */
+    private var gorunum: String
+        get() = getSharedPreferences("ayar", MODE_PRIVATE).getString("gorunum", "oto") ?: "oto"
+        set(v) { getSharedPreferences("ayar", MODE_PRIVATE).edit().putString("gorunum", v).apply() }
+
+    /** Harita koyu mu olsun? Otomatikte konumdaki gün batımına bakılır; konum yoksa telefonun modu. */
+    private fun gece(): Boolean = when (gorunum) {
+        "gunduz" -> false
+        "gece" -> true
+        else -> {
+            val k = sonKonum ?: map?.locationComponent?.let {
+                if (it.isLocationComponentActivated) it.lastKnownLocation else null
+            }
+            if (k != null) Gunes.geceMi(k.latitude, k.longitude) else telefonGece()
+        }
+    }
+
+    /** Gün batınca / doğunca haritayı değiştirir (dakikada bir bakılır). */
+    private fun geceyiDenetle(zorla: Boolean = false) {
+        val simdi = System.currentTimeMillis()
+        if (!zorla && simdi - sonGeceKontrol < 60_000) return
+        sonGeceKontrol = simdi
+        val g = gece()
+        if (aktifGece != null && aktifGece != g) stiliYukle()
+    }
+
+    override fun onConfigurationChanged(yeni: Configuration) {
+        super.onConfigurationChanged(yeni)
+        geceyiDenetle(zorla = true)
+    }
+
     private fun internetStili(): String =
-        if (gece()) "https://tiles.openfreemap.org/styles/dark"
+        if (aktifGece ?: gece()) "https://tiles.openfreemap.org/styles/dark"
         else "https://tiles.openfreemap.org/styles/liberty"
 
     /** Telefonda harita verisi varsa çevrimdışı stil, yoksa internetteki stil. */
     private fun stiliYukle(sonra: () -> Unit = {}) {
         val m = map ?: return
-        val yerelStil = runCatching { depo.stilJson(gece()) }.getOrNull()
+        val g = gece()
+        aktifGece = g
+        val yerelStil = runCatching { depo.stilJson(g) }.getOrNull()
         val kurucu = if (yerelStil != null) Style.Builder().fromJson(yerelStil)
         else Style.Builder().fromUri(internetStili())
         m.setStyle(kurucu) { stil ->
@@ -452,6 +505,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         b.hiz.text = kmh.toString()
         b.dogruluk.text = getString(R.string.dogruluk, k.accuracy.roundToInt())
         if (mod == Mod.SURUS) yonlendirici.konumGeldi(k)
+        geceyiDenetle()
     }
 
     private fun takibeGec() {
@@ -598,6 +652,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         b.denemeDugmesi.visibility = View.VISIBLE
         b.iptalDugmesi.visibility = View.VISIBLE
         b.sesDugmesi.visibility = View.GONE
+        b.kaydetDugmesi.visibility = View.VISIBLE
         geriyiGuncelle()
 
         // Tüm rotayı ekrana sığdır
@@ -644,6 +699,11 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         b.anaDugme.text = getString(R.string.bitir)
         b.iptalDugmesi.visibility = View.GONE
         b.sesDugmesi.visibility = View.VISIBLE
+        b.kaydetDugmesi.visibility = View.GONE
+        if (!deneme) hedef?.let { kayitlar.sonaEkle(it) }
+        bildirimIzniniSor()
+        sonBildirim = ""
+        SurusServisi.baslat(this, hedef?.baslik ?: "Barbaros Reis", "Yolculuk başladı")
         val gecikme = RotaTrafigi.kalanGecikme(rotaOlaylari, 0.0)
         b.altBaslik.text = Komutlar.sureYazi(r.sure + gecikme)
         b.altBilgi.text = "${Komutlar.mesafeYazi(r.toplam)} · varış ${varisSaati(r.sure + gecikme)}" +
@@ -677,6 +737,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     }
 
     private fun surusuBitir() {
+        SurusServisi.durdur(this)
         b.root.removeCallbacks(trafikYenileyici)
         simulasyon?.dur()
         if (simulasyon != null) {
@@ -704,6 +765,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         b.manevraMetni.text = durum.komut
         b.yolAdi.text = durum.yolAdi
         b.yolAdi.visibility = if (durum.yolAdi.isBlank()) View.GONE else View.VISIBLE
+        bildirimiGuncelle(durum)
         val r = rota
         if (durum.kalanMesafe > 0 && r != null) {
             sonIlerleme = (r.toplam - durum.kalanMesafe).coerceAtLeast(0.0)
@@ -876,7 +938,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     private fun akisKatmaniniKur(stil: Style) {
         if (!trafikAyar.hazir || !trafikAyar.katmanAcik) return
         if (stil.getSource(AKIS) != null) return
-        val kareler = TileSet("2.2.0", TomTom.akisKaresi(trafikAyar.anahtar, gece()))
+        val kareler = TileSet("2.2.0", TomTom.akisKaresi(trafikAyar.anahtar, aktifGece ?: gece()))
         stil.addSource(RasterSource(AKIS, kareler, 256))
         val katman = RasterLayer(AKIS, AKIS).withProperties(PropertyFactory.rasterOpacity(0.9f))
         val ilkYazi = stil.layers.firstOrNull { it is SymbolLayer }?.id
@@ -950,6 +1012,136 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             .show()
     }
 
+    // ---------------------------------------------------------------- Ekran kapalıyken
+
+    private fun bildirimIzniniSor() {
+        if (Build.VERSION.SDK_INT < 33) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED) return
+        val ayar = getSharedPreferences("ayar", MODE_PRIVATE)
+        if (ayar.getBoolean("bildirim_soruldu", false)) return
+        ayar.edit().putBoolean("bildirim_soruldu", true).apply()
+        bildirimIzniIste.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    /** Bildirimde sıradaki manevra; sadece yazı değişince yenilenir. */
+    private fun bildirimiGuncelle(d: Yonlendirici.Durum) {
+        val baslik = listOf(d.mesafe, d.komut).filter { it.isNotBlank() }.joinToString(" · ")
+        val metin = buildString {
+            if (d.yolAdi.isNotBlank()) append(d.yolAdi).append(" · ")
+            if (d.kalanMesafe > 0) append("kalan ").append(Komutlar.mesafeYazi(d.kalanMesafe))
+                .append(" · varış ").append(varisSaati(d.kalanSure))
+        }
+        val anahtar = baslik + metin.substringBefore(" · varış")
+        if (anahtar == sonBildirim) return
+        sonBildirim = anahtar
+        SurusServisi.guncelle(this, "${d.ok} $baslik".trim(), metin)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (SurusServisi.bitirIstegiMi(intent) && mod == Mod.SURUS) surusuBitir()
+    }
+
+    // ---------------------------------------------------------------- Menü, Ev / İş
+
+    private fun menuyuAc(v: View) {
+        val p = PopupMenu(this, v)
+        p.menu.add(0, 1, 0, "Çevrimdışı harita")
+        p.menu.add(0, 2, 1, "Harita görünümü: " + when (gorunum) {
+            "gunduz" -> "Gündüz"; "gece" -> "Gece"; else -> "Otomatik"
+        })
+        p.menu.add(0, 3, 2, "Trafik anahtarı")
+        p.menu.add(0, 4, 3, "Ev ve İş adresleri")
+        p.setOnMenuItemClickListener {
+            when (it.itemId) {
+                1 -> veriPenceresi()
+                2 -> gorunumPenceresi()
+                3 -> anahtarPenceresi()
+                4 -> evIsBilgisi()
+            }
+            true
+        }
+        p.show()
+    }
+
+    private fun gorunumPenceresi() {
+        val secenekler = arrayOf("Otomatik (gün batımına göre)", "Hep gündüz", "Hep gece")
+        val kodlar = arrayOf("oto", "gunduz", "gece")
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Harita görünümü")
+            .setSingleChoiceItems(secenekler, kodlar.indexOf(gorunum).coerceAtLeast(0)) { d, i ->
+                gorunum = kodlar[i]
+                d.dismiss()
+                if (gece() != aktifGece) stiliYukle()
+            }
+            .setNegativeButton("Vazgeç", null)
+            .show()
+    }
+
+    private fun evIsBilgisi() {
+        val ev = kayitlar.ev?.baslik ?: "kayıtlı değil"
+        val is_ = kayitlar.is_?.baslik ?: "kayıtlı değil"
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Ev ve İş")
+            .setMessage(
+                "🏠 Ev: $ev\n💼 İş: $is_\n\n" +
+                    "Kaydetmek için yeri arayıp seç (ya da haritada uzun bas), " +
+                    "sonra alttaki kartta ☆ işaretine dokun."
+            )
+            .setPositiveButton("Tamam", null)
+            .apply {
+                if (kayitlar.ev != null || kayitlar.is_ != null) setNeutralButton("Sil") { _, _ ->
+                    kayitlar.ev = null; kayitlar.is_ = null
+                    Toast.makeText(this@MainActivity, "Ev ve İş silindi", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .show()
+    }
+
+    private fun kaydetPenceresi() {
+        val y = hedef ?: return
+        MaterialAlertDialogBuilder(this)
+            .setTitle(y.baslik)
+            .setItems(arrayOf("🏠 Ev olarak kaydet", "💼 İş olarak kaydet")) { _, i ->
+                if (i == 0) kayitlar.ev = y else kayitlar.is_ = y
+                Toast.makeText(this, if (i == 0) "Ev kaydedildi" else "İş kaydedildi", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Vazgeç", null)
+            .show()
+    }
+
+    /** Arama kutusu boşken: Ev, İş ve son gidilen yerler. */
+    private fun kisayollariGoster() {
+        val kap = b.sonucListesi
+        kap.removeAllViews()
+        val ev = kayitlar.ev
+        val is_ = kayitlar.is_
+        val sonlar = kayitlar.sonlar
+        if (ev == null && is_ == null && sonlar.isEmpty()) {
+            b.sonucKart.visibility = View.GONE
+            return
+        }
+        ev?.let { kap.addView(satir("🏠  Ev", it.baslik, it)) }
+        is_?.let { kap.addView(satir("💼  İş", it.baslik, it)) }
+        sonlar.forEach { y ->
+            val s = satir("🕘  ${y.baslik}", y.ayrinti, y)
+            s.setOnLongClickListener {
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(y.baslik)
+                    .setMessage("Son gidilenlerden silinsin mi?")
+                    .setPositiveButton("Sil") { _, _ -> kayitlar.sondanSil(y); kisayollariGoster() }
+                    .setNegativeButton("Vazgeç", null)
+                    .show()
+                true
+            }
+            kap.addView(s)
+        }
+        b.sonucKart.visibility = View.VISIBLE
+        geriyiGuncelle()
+    }
+
     // ---------------------------------------------------------------- Yardımcılar
 
     private fun <T> arkaPlanda(is_: () -> T, sonra: (Result<T>) -> Unit) {
@@ -996,6 +1188,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         super.onSaveInstanceState(outState); b.mapView.onSaveInstanceState(outState)
     }
     override fun onDestroy() {
+        SurusServisi.durdur(this)
         simulasyon?.dur()
         if (konumMotoruCalisiyor) gercekMotor?.removeLocationUpdates(konumDinleyici)
         seslendirici.kapat()
