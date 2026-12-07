@@ -9,34 +9,38 @@ import com.bee.barbarosreis.rota.Rota
  * Deneme sürüşü: arabaya binmeden rotayı sanal olarak sürer,
  * sesli komutları evde dinlemek için.
  *
- * Kipler: 50, 90, 150 km/sa (gerçek zamanlı) ve "Hızlı": manevralar arasındaki boş yolu
- * 10 kat hızlı geçer, manevraya [YAVAS_ONCE] m kala 50 km/sa'ya iner; böylece
- * hiçbir sesli komut kaçmaz ama uzun düzlükler beklenmez.
+ * Kipler: 50, 90, 150 km/sa (gerçek zamanlı) ve "Hızlı": sesli komutların söylendiği
+ * kısa bölgelerde (500 m, 200 m, dönüş anı) 50 km/sa, aralarında 15 kat hızlı gider;
+ * böylece hiçbir komut kaçmaz ama uzun düzlükler beklenmez.
  */
 class Simulasyon(private val rota: Rota, private val konumVer: (Location) -> Unit) {
 
     companion object {
         /** Hızlı kipte bildirilen hız (km/sa): şehir eşikleri (500 / 200 m) kullanılsın. */
         const val HIZLI_KMSA = 50
-        const val KAT = 10
-        /** Manevradan bu kadar önce gerçek hıza in (500 m uyarısı + konuşma payı). */
-        const val YAVAS_ONCE = 650.0
-        /** Manevradan bu kadar sonra yeniden hızlan. */
-        const val YAVAS_SONRA = 60.0
+        const val KAT = 15
+        /**
+         * Sesli komutların söylendiği yerler (manevradan önce m): 500 m, 200 m ve "şimdi".
+         * Bu bölgelerde gerçek hızla gidilir, aralarında hızlı.
+         */
+        private val BOLGELER = listOf(520.0 to 460.0, 220.0 to 160.0, 90.0 to -60.0)
 
         /**
          * Hızlı kipte bir saniyelik ilerleme sonrası yeni konum (m).
-         * manevralar: rotadaki manevraların başlangıçtan uzaklıkları (sıralı).
+         * manevralar: rotadaki manevraların başlangıçtan uzaklıkları (varış dahil).
          */
         fun hizliAdim(yol: Double, toplam: Double, manevralar: List<Double>): Double {
             val normal = HIZLI_KMSA / 3.6
-            val sonraki = manevralar.firstOrNull { it > yol - YAVAS_SONRA }
-            val yavasBas = sonraki?.let { it - YAVAS_ONCE } ?: (toplam - YAVAS_ONCE)
-            val yavasBit = sonraki?.let { it + YAVAS_SONRA } ?: Double.MAX_VALUE
-            if (yol >= yavasBas && yol < yavasBit) return (yol + normal).coerceAtMost(toplam)
-            // Hızlı git ama yavaş bölgenin başını atlama
-            val hizli = yol + normal * KAT
-            return (if (yol < yavasBas) minOf(hizli, yavasBas) else hizli).coerceAtMost(toplam)
+            var sonrakiBas = toplam
+            for (m in manevralar + toplam) {
+                for ((once, sonra) in BOLGELER) {
+                    val bas = m - once
+                    val bit = m - sonra
+                    if (yol >= bas && yol < bit) return (yol + normal).coerceAtMost(toplam)
+                    if (bas > yol && bas < sonrakiBas) sonrakiBas = bas
+                }
+            }
+            return minOf(yol + normal * KAT, sonrakiBas, toplam)
         }
     }
 

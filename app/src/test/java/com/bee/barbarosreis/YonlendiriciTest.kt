@@ -102,7 +102,7 @@ class YonlendiriciTest {
         herManevraSoylendi(r, d, "Hızlı deneme")
         val gercek150 = r.toplam / (150 / 3.6)
         println("Hızlı deneme: ${(r.toplam / 1000).toInt()} km, $saniye sn (150 km/sa ile ${gercek150.toInt()} sn)")
-        assertTrue("Hızlı kip 150 km/sa'dan kısa sürmeli", saniye < gercek150)
+        assertTrue("Hızlı kip 150 km/sa'nın yarısından kısa sürmeli", saniye < gercek150 / 2)
     }
 
     @Test fun sehirHizindaHerKomut() {
