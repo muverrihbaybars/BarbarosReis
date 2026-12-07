@@ -31,13 +31,28 @@ data class Adim(
         get() = ad.ifBlank { ref.substringBefore(";").trim() }
 }
 
+/** Bir şerit: gösterilen oklar ve rotaya uygun olup olmadığı. */
+class Serit(val oklar: List<String>, val uygun: Boolean, val gecerliOk: String?)
+
+/** Rotadaki şerit bilgisi olan kavşak (basMesafe: rotanın başından metre). */
+class SeritNoktasi(val basMesafe: Double, val seritler: List<Serit>) {
+    /** Hepsi uygunsa göstermeye değmez. */
+    val anlamli: Boolean get() = seritler.size >= 2 && seritler.any { !it.uygun } && seritler.any { it.uygun }
+}
+
 class Rota(
     val noktalar: List<Nokta>,
     val birikimli: DoubleArray,
     val adimlar: List<Adim>,
     val sure: Double,
+    /** Her parça (nokta i → i+1) için hız sınırı km/sa; 0 bilinmiyor, -1 sınırsız. Boş olabilir. */
+    val hizSinirlari: IntArray = IntArray(0),
+    val seritNoktalari: List<SeritNoktasi> = emptyList(),
 ) {
     val toplam: Double get() = birikimli.last()
+
+    fun hizSiniri(parca: Int): Int =
+        if (hizSinirlari.isEmpty()) 0 else hizSinirlari[parca.coerceIn(0, hizSinirlari.size - 1)]
 }
 
 object Geo {

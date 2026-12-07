@@ -115,6 +115,11 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="14dp">
@@ -161,6 +166,18 @@
                         android:textSize="15sp" />
                 </LinearLayout>
             </LinearLayout>
+
+            <!-- Şerit bilgisi: altın oklar rotaya uygun şeritler -->
+            <LinearLayout
+                android:id="@+id/seritSatiri"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/deniz"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingVertical="4dp"
+                android:visibility="gone" />
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 
@@ -186,6 +203,24 @@
         android:textSize="12sp"
         app:layout_constraintTop_toBottomOf="@id/yonDugmesi"
         app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Hız sınırı levhası (rotada biliniyorsa) -->
+    <TextView
+        android:id="@+id/hizSiniri"
+        android:layout_width="62dp"
+        android:layout_height="62dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/sinir_levha"
+        android:elevation="6dp"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:textColor="#111111"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/hizPaneli" />
 
     <!-- Hız paneli -->
     <LinearLayout

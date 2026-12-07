@@ -4,6 +4,8 @@ import android.location.Location
 import android.os.SystemClock
 import com.bee.barbarosreis.rota.Geo
 import com.bee.barbarosreis.rota.Rota
+import com.bee.barbarosreis.rota.Serit
+import com.bee.barbarosreis.rota.SeritNoktasi
 import kotlin.math.max
 import kotlin.math.min
 
@@ -27,6 +29,12 @@ class Yonlendirici(private val d: Dinleyici) {
         val yolAdi: String,
         val kalanSure: Double,
         val kalanMesafe: Double,
+        /** km/sa; 0 bilinmiyor, -1 sınırsız. */
+        val hizSiniri: Int = 0,
+        /** Hız sınırı aşılıyor mu (gösterge kırmızı olur). */
+        val asim: Boolean = false,
+        /** İlerideki kavşağın şeritleri (soldan sağa); gösterilecek bir şey yoksa null. */
+        val seritler: List<Serit>? = null,
     )
 
     var rota: Rota? = null
@@ -44,6 +52,9 @@ class Yonlendirici(private val d: Dinleyici) {
     private var zayifGps = 0
     private var zayifSoylendi = false
     private var varisSoylendi = false
+    private var asimSayac = 0
+    private var asimSoylendi = false
+    private var sonSinir = 0
 
     fun baslat(r: Rota, ilk: Boolean) {
         rota = r
@@ -54,6 +65,9 @@ class Yonlendirici(private val d: Dinleyici) {
         takipSoylenen.clear()
         disarida = 0
         varisSoylendi = false
+        asimSayac = 0
+        asimSoylendi = false
+        sonSinir = 0
         konusulanlar = r.adimlar.indices
             .filter { it > 0 && Komutlar.eylem(r.adimlar[it]) != null }
             .toIntArray()
@@ -119,6 +133,29 @@ class Yonlendirici(private val d: Dinleyici) {
 
         val kalanMesafe = r.toplam - ilerleme
         val kalanSure = kalanSureHesapla(r)
+        val hiz = if (k.hasSpeed()) max(k.speed.toDouble(), 5.0) else 8.0
+
+        // Hız sınırı ve aşım uyarısı
+        val sinir = r.hizSiniri(enJ)
+        if (sinir != sonSinir) { sonSinir = sinir; asimSoylendi = false; asimSayac = 0 }
+        val kmh = if (k.hasSpeed()) k.speed * 3.6 else 0.0
+        val asim = sinir > 0 && kmh > sinir + max(5.0, sinir * 0.1)
+        if (asim) {
+            asimSayac++
+            if (asimSayac >= 4 && !asimSoylendi) {
+                asimSoylendi = true
+                d.konus("Hız sınırı $sinir.", false)
+            }
+        } else {
+            asimSayac = 0
+            if (sinir > 0 && kmh <= sinir) asimSoylendi = false
+        }
+
+        // Gösterilecek şeritler: yakındaki, işe yarar bilgisi olan ilk kavşak
+        val gosterMesafe = max(300.0, hiz * 25)
+        val seritler = r.seritNoktalari.firstOrNull {
+            it.basMesafe > ilerleme - 5 && it.basMesafe - ilerleme <= gosterMesafe && it.anlamli
+        }?.seritler
 
         if (kalanMesafe < 30) {
             varisSoylendi = true
@@ -135,7 +172,9 @@ class Yonlendirici(private val d: Dinleyici) {
             if (r.adimlar[konusulanlar[i]].basMesafe > ilerleme + 8) { siraIdx = i; break }
         }
         if (siraIdx < 0) {
-            d.ekranGuncelle(Durum("↑", Komutlar.mesafeYazi(kalanMesafe), "Düz devam edin", "", kalanSure, kalanMesafe))
+            d.ekranGuncelle(
+                Durum("↑", Komutlar.mesafeYazi(kalanMesafe), "Düz devam edin", "", kalanSure, kalanMesafe, sinir, asim, seritler)
+            )
             return
         }
         val s = konusulanlar[siraIdx]
@@ -148,7 +187,7 @@ class Yonlendirici(private val d: Dinleyici) {
             Durum(
                 Komutlar.ok(adim), Komutlar.mesafeYazi(uzaklik),
                 eylem.removeSuffix("."), if (varis) "" else adim.okunacakAd,
-                kalanSure, kalanMesafe
+                kalanSure, kalanMesafe, sinir, asim, seritler
             )
         )
 
@@ -162,7 +201,6 @@ class Yonlendirici(private val d: Dinleyici) {
             d.konus("${Komutlar.mesafeSoz(uzaklik)} boyunca yolu takip edin.".replaceFirstChar { it.uppercase() }, false)
         }
 
-        val hiz = if (k.hasSpeed()) max(k.speed.toDouble(), 5.0) else 8.0
         val otoyol = hiz > 19.0 // ~70 km/sa üstü
         val esikler = (if (otoyol) listOf(2000.0, 1000.0, 400.0) else listOf(500.0, 200.0))
             .filter { ayak > it * 1.25 }
@@ -200,8 +238,20 @@ class Yonlendirici(private val d: Dinleyici) {
             if (ilkKez && !varis && adim.okunacakAd.isNotBlank()) {
                 metin.append(" ").append(adim.okunacakAd).append(".")
             }
+            // Manevradan önceki son uyarıda hangi şeritte durulacağı
+            if (!varis && asama == esikler.size - 1) {
+                manevraSeridi(r, adim.basMesafe)?.let { metin.append(" ").append(it) }
+            }
             d.konus(metin.toString(), false)
         }
+    }
+
+    /** Manevranın hemen önündeki kavşakta uygun şeritleri söze çevirir. */
+    private fun manevraSeridi(r: Rota, manevra: Double): String? {
+        val n: SeritNoktasi = r.seritNoktalari.lastOrNull {
+            it.basMesafe in (manevra - 120)..(manevra + 5) && it.anlamli
+        } ?: return null
+        return Komutlar.seritSoz(n.seritler)
     }
 
     private fun kalanSureHesapla(r: Rota): Double {

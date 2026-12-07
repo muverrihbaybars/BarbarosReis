@@ -43,8 +43,7 @@ class ValhallaMotoru(private val context: Context, private val tar: File) : Rota
  */
 class KarmaMotor(
     private val yerel: () -> ValhallaMotoru?,
-    private val internet: RotaMotoru = OsrmMotoru(),
-    private val internetKacinan: RotaMotoru = InternetValhalla(),
+    private val internet: RotaMotoru = InternetMotoru(),
 ) : RotaMotoru {
 
     @Volatile var sonKaynak: String = ""
@@ -63,11 +62,7 @@ class KarmaMotor(
         return internetHesapla(bas, hedef, yon, kacin).also { sonKaynak = "internet" }
     }
 
-    /** Kaçınılacak yer varsa internetteki Valhalla; o olmazsa düz OSRM. */
-    private fun internetHesapla(bas: Nokta, hedef: Nokta, yon: Float?, kacin: List<Nokta>): Rota {
-        if (kacin.isNotEmpty()) {
-            runCatching { internetKacinan.hesapla(bas, hedef, yon, kacin) }.getOrNull()?.let { return it }
-        }
-        return internet.hesapla(bas, hedef, yon, kacin)
-    }
+    /** İnternetteki Valhalla (hız sınırı, şerit, kapalı yoldan kaçınma); o olmazsa düz OSRM. */
+    private fun internetHesapla(bas: Nokta, hedef: Nokta, yon: Float?, kacin: List<Nokta>): Rota =
+        internet.hesapla(bas, hedef, yon, kacin)
 }

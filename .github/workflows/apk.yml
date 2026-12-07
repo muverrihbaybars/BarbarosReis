@@ -26,11 +26,20 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: APK derle
+      - name: Denemeler (rota çözücü)
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew assembleDebug --no-daemon 2>&1 | tee derleme.log
+          ./gradlew testDebugUnitTest --no-daemon 2>&1 | tee derleme.log
+          for f in app/build/test-results/testDebugUnitTest/*.xml; do
+            OZET=$(grep -h -E "sınırlar|şerit noktaları" "$f" | head -5 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')
+            [ -n "$OZET" ] && echo "::notice title=Deneme çıktısı::${OZET}"
+          done; true
+
+      - name: APK derle
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --no-daemon 2>&1 | tee -a derleme.log
 
       - name: Hataları özetle
         if: failure()
@@ -50,7 +59,7 @@ jobs:
       - name: Sürüm sayfasına koy (telefondan indirmek için)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.5.${{ github.run_number }}
-          name: Barbaros Reis 0.5.${{ github.run_number }}
-          body: "0.5: okunur lacivert arayüz (gece/gündüz yazılar hep görünür), gün batımına göre kendiliğinden gece haritası (⋮ → Harita görünümü), ekran kapalıyken sesli yönlendirme ve bildirimde sıradaki dönüş, Ev / İş ve son gidilen yerler (arama kutusuna dokun; kaydetmek için ☆). Trafik anahtarı: Trafik düğmesi ya da ⋮ menüsü."
+          tag_name: v0.6.${{ github.run_number }}
+          name: Barbaros Reis 0.6.${{ github.run_number }}
+          body: "0.6: hız sınırı levhası (rotada biliniyorsa) ve aşınca kırmızı hız + sesli uyarı; kavşak önünde şerit okları (altın = kullanılacak şerit) ve son uyarıda \"Sağdaki iki şeridi kullanın\" gibi şerit sözü. İnternette de artık önce Valhalla kullanılır (hız sınırı ve şerit için). 0.5 özellikleri: okunur arayüz, gece haritası, ekran kapalıyken yönlendirme, Ev/İş."
           files: BarbarosReis-${{ github.run_number }}.apk

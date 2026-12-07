@@ -126,4 +126,40 @@ object Komutlar {
         val dk = ceil(sn / 60.0).toInt().coerceAtLeast(1)
         return if (dk < 60) "$dk dk" else "${dk / 60} sa ${dk % 60} dk"
     }
+
+    private fun sayi(n: Int) = when (n) { 2 -> "iki"; 3 -> "üç"; 4 -> "dört"; else -> n.toString() }
+
+    /**
+     * Uygun şeritler bir kenarda toplanmışsa: "Sağ şeridi kullanın." / "Soldaki iki şeridi kullanın."
+     * Ortadaysa ya da dağınıksa söylenmez (sadece ekranda görünür).
+     */
+    fun seritSoz(seritler: List<com.bee.barbarosreis.rota.Serit>): String? {
+        val t = seritler.size
+        val uygun = seritler.indices.filter { seritler[it].uygun }
+        val m = uygun.size
+        if (t < 2 || m == 0 || m == t) return null
+        val bitisik = uygun.last() - uygun.first() + 1 == m
+        if (!bitisik) return null
+        return when {
+            uygun.first() == 0 -> if (m == 1) "Sol şeridi kullanın." else "Soldaki ${sayi(m)} şeridi kullanın."
+            uygun.last() == t - 1 -> if (m == 1) "Sağ şeridi kullanın." else "Sağdaki ${sayi(m)} şeridi kullanın."
+            t == 3 && m == 1 -> "Orta şeridi kullanın."
+            else -> null
+        }
+    }
+
+    /** Şerit oku: uygun şeritte rotanın gideceği yön, değilse şeridin ilk oku. */
+    fun seritOku(s: com.bee.barbarosreis.rota.Serit): String {
+        val y = if (s.uygun && s.gecerliOk != null) s.gecerliOk else s.oklar.firstOrNull() ?: "straight"
+        return when (y) {
+            "uturn" -> "↶"
+            "sharp left" -> "↙"
+            "left" -> "↰"
+            "slight left" -> "↖"
+            "slight right" -> "↗"
+            "right" -> "↱"
+            "sharp right" -> "↘"
+            else -> "↑"
+        }
+    }
 }

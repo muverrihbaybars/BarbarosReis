@@ -17,7 +17,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "0.5.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
+        versionName = "0.6.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
         // Redmi Note 13 Pro+ ve tabletler 64 bit ARM; APK küçük kalsın
         ndk { abiFilters += listOf("arm64-v8a") }
     }
@@ -47,6 +47,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { viewBinding = true }
+    testOptions { unitTests.isReturnDefaultValues = true }
     packaging {
         // MapLibre ve Valhalla aynı C++ kütüphanesini getirebilir
         jniLibs { pickFirsts += "**/libc++_shared.so" }
@@ -69,4 +70,7 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.constraintlayout:constraintlayout:2.2.0")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }

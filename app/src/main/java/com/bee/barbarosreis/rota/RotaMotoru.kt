@@ -31,6 +31,12 @@ object ValhallaIstegi {
             .put("format", "osrm")
             .put("shape_format", "polyline6")
             .put("directions_options", JSONObject().put("units", "kilometers"))
+            // Hız sınırı her rota parçası için (annotation.maxspeed); şeritler zaten gelir
+            .put(
+                "filters",
+                JSONObject().put("action", "include")
+                    .put("attributes", JSONArray().put("shape_attributes.speed_limit"))
+            )
         if (kacin.isNotEmpty()) {
             val dizi = JSONArray()
             kacin.take(40).forEach { dizi.put(JSONObject().put("lat", it.lat).put("lon", it.lon)) }
@@ -49,6 +55,20 @@ class InternetValhalla : RotaMotoru {
         OsrmCozucu.coz(
             Ag.gonder("https://valhalla1.openstreetmap.de/route", ValhallaIstegi.olustur(bas, hedef, yon, kacin))
         )
+}
+
+/**
+ * İnternette önce Valhalla (hız sınırı ve şerit bilgisi verir), olmazsa OSRM.
+ */
+class InternetMotoru(
+    private val valhalla: RotaMotoru = InternetValhalla(),
+    private val osrm: RotaMotoru = OsrmMotoru(),
+) : RotaMotoru {
+    override fun hesapla(bas: Nokta, hedef: Nokta, yon: Float?, kacin: List<Nokta>): Rota {
+        val v = runCatching { valhalla.hesapla(bas, hedef, yon, kacin) }
+        v.getOrNull()?.let { return it }
+        return osrm.hesapla(bas, hedef, yon, kacin)
+    }
 }
 
 /** OpenStreetMap'in kendi sitesindeki araç rota sunucusu (FOSSGIS OSRM). */
@@ -88,27 +108,76 @@ object OsrmCozucu {
         val birikimli = Geo.birikimli(noktalar)
 
         val adimlar = ArrayList<Adim>()
+        val seritNoktalari = ArrayList<SeritNoktasi>()
+        val sinirlar = ArrayList<Int>()
         var aramaBasi = 0
+
+        // Bir noktanın rota çizgisindeki yeri (ileriye doğru arayarak)
+        fun yerBul(konum: Nokta, bas: Int): Int {
+            var enIyi = bas
+            var enIyiMesafe = Double.MAX_VALUE
+            for (i in bas until noktalar.size) {
+                val d = Geo.mesafe(konum, noktalar[i])
+                if (d < enIyiMesafe) {
+                    enIyiMesafe = d
+                    enIyi = i
+                    if (d < 1.0) break
+                }
+            }
+            return enIyi
+        }
+
         val ayaklar = r.getJSONArray("legs")
         for (l in 0 until ayaklar.length()) {
-            val adimDizisi = ayaklar.getJSONObject(l).getJSONArray("steps")
+            val ayak = ayaklar.getJSONObject(l)
+            ayak.optJSONObject("annotation")?.optJSONArray("maxspeed")?.let { dizi ->
+                for (i in 0 until dizi.length()) {
+                    val o = dizi.optJSONObject(i)
+                    sinirlar.add(
+                        when {
+                            o == null -> 0
+                            o.optBoolean("none") -> -1
+                            o.has("speed") -> {
+                                val v = o.optInt("speed")
+                                if (o.optString("unit") == "mph") (v * 1.609).toInt() else v
+                            }
+                            else -> 0
+                        }
+                    )
+                }
+            }
+            val adimDizisi = ayak.getJSONArray("steps")
             for (s in 0 until adimDizisi.length()) {
                 val a = adimDizisi.getJSONObject(s)
                 val m = a.getJSONObject("maneuver")
                 val yer = m.getJSONArray("location")
                 val konum = Nokta(yer.getDouble(1), yer.getDouble(0))
-                // Manevranın rota çizgisindeki yerini bul (ileriye doğru arayarak)
-                var enIyi = aramaBasi
-                var enIyiMesafe = Double.MAX_VALUE
-                for (i in aramaBasi until noktalar.size) {
-                    val d = Geo.mesafe(konum, noktalar[i])
-                    if (d < enIyiMesafe) {
-                        enIyiMesafe = d
-                        enIyi = i
-                        if (d < 1.0) break
+                val enIyi = yerBul(konum, aramaBasi)
+                aramaBasi = enIyi
+                // Bu adımdaki kavşakların şerit bilgisi
+                val kavsaklar = a.optJSONArray("intersections")
+                if (kavsaklar != null) {
+                    var kAra = enIyi
+                    for (k in 0 until kavsaklar.length()) {
+                        val ks = kavsaklar.getJSONObject(k)
+                        val kyer = ks.optJSONArray("location") ?: continue
+                        val kn = Nokta(kyer.getDouble(1), kyer.getDouble(0))
+                        val kIdx = yerBul(kn, kAra)
+                        kAra = kIdx
+                        val seritDizi = ks.optJSONArray("lanes") ?: continue
+                        val seritler = ArrayList<Serit>()
+                        for (j in 0 until seritDizi.length()) {
+                            val sj = seritDizi.getJSONObject(j)
+                            val oklar = ArrayList<String>()
+                            sj.optJSONArray("indications")?.let { od ->
+                                for (q in 0 until od.length()) oklar.add(od.optString(q))
+                            }
+                            val gecerli = sj.optString("valid_indication").ifBlank { null }
+                            seritler.add(Serit(oklar, sj.optBoolean("valid") || sj.optBoolean("active"), gecerli))
+                        }
+                        if (seritler.isNotEmpty()) seritNoktalari.add(SeritNoktasi(birikimli[kIdx], seritler))
                     }
                 }
-                aramaBasi = enIyi
                 adimlar.add(
                     Adim(
                         tur = m.optString("type"),
@@ -123,6 +192,15 @@ object OsrmCozucu {
                 )
             }
         }
-        return Rota(noktalar, birikimli, adimlar, r.optDouble("duration", 0.0))
+        val parcaSayisi = noktalar.size - 1
+        val hizSinirlari = if (sinirlar.isEmpty()) IntArray(0) else IntArray(parcaSayisi) { i ->
+            // Sayılar tutmazsa orantılı eşle
+            val j = if (sinirlar.size == parcaSayisi) i else (i.toLong() * sinirlar.size / parcaSayisi).toInt()
+            sinirlar[j.coerceIn(0, sinirlar.size - 1)]
+        }
+        return Rota(
+            noktalar, birikimli, adimlar, r.optDouble("duration", 0.0),
+            hizSinirlari, seritNoktalari.sortedBy { it.basMesafe },
+        )
     }
 }

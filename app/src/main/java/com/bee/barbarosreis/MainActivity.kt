@@ -38,6 +38,9 @@ import com.bee.barbarosreis.rota.Nokta
 import com.bee.barbarosreis.rota.KarmaMotor
 import com.bee.barbarosreis.rota.ValhallaMotoru
 import com.bee.barbarosreis.rota.Rota
+import com.bee.barbarosreis.rota.Serit
+import android.graphics.Typeface
+import android.view.Gravity
 import com.bee.barbarosreis.rota.RotaMotoru
 import com.bee.barbarosreis.ses.Seslendirici
 import com.bee.barbarosreis.arama.YerelArama
@@ -746,6 +749,9 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             simulasyon = null
         }
         yonlendirici.bitir()
+        b.hizSiniri.visibility = View.GONE
+        seritleriGoster(null)
+        b.hiz.setTextColor(ContextCompat.getColor(this, R.color.yazi))
         b.manevraKart.visibility = View.GONE
         b.aramaKart.visibility = View.VISIBLE
         onizlemeyiKapat()
@@ -765,6 +771,8 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         b.manevraMetni.text = durum.komut
         b.yolAdi.text = durum.yolAdi
         b.yolAdi.visibility = if (durum.yolAdi.isBlank()) View.GONE else View.VISIBLE
+        hizSiniriniGoster(durum.hizSiniri, durum.asim)
+        seritleriGoster(durum.seritler)
         bildirimiGuncelle(durum)
         val r = rota
         if (durum.kalanMesafe > 0 && r != null) {
@@ -780,6 +788,50 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
                 RotaTrafigi.soz(o)?.let { seslendirici.konus(it, false) }
             }
         }
+    }
+
+    private var sonSeritler: List<Serit>? = null
+
+    /** Hız sınırı levhası; aşınca hız yazısı kırmızı olur. */
+    private fun hizSiniriniGoster(sinir: Int, asim: Boolean) {
+        if (mod != Mod.SURUS || sinir == 0) {
+            b.hizSiniri.visibility = View.GONE
+        } else {
+            b.hizSiniri.visibility = View.VISIBLE
+            b.hizSiniri.text = if (sinir < 0) "∞" else sinir.toString()
+            b.hizSiniri.textSize = if (sinir >= 100) 20f else 24f
+        }
+        b.hiz.setTextColor(if (asim && mod == Mod.SURUS) 0xFFFF6B6B.toInt() else ContextCompat.getColor(this, R.color.yazi))
+    }
+
+    /** Şerit okları: uygun şeritler altın, diğerleri soluk. */
+    private fun seritleriGoster(seritler: List<Serit>?) {
+        if (seritler === sonSeritler) return
+        sonSeritler = seritler
+        val satir = b.seritSatiri
+        satir.removeAllViews()
+        if (seritler == null || mod != Mod.SURUS) {
+            satir.visibility = View.GONE
+            return
+        }
+        val genislik = (if (seritler.size > 6) 36 else 46) * resources.displayMetrics.density
+        seritler.forEachIndexed { i, s ->
+            if (i > 0) {
+                satir.addView(View(this).apply {
+                    setBackgroundColor(0x55FFFFFF)
+                    layoutParams = LinearLayout.LayoutParams((1 * resources.displayMetrics.density).toInt().coerceAtLeast(1), (28 * resources.displayMetrics.density).toInt())
+                })
+            }
+            satir.addView(TextView(this).apply {
+                text = Komutlar.seritOku(s)
+                gravity = Gravity.CENTER
+                textSize = 26f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(if (s.uygun) ContextCompat.getColor(this@MainActivity, R.color.altin) else 0x66FFFFFF)
+                layoutParams = LinearLayout.LayoutParams(genislik.toInt(), LinearLayout.LayoutParams.WRAP_CONTENT)
+            })
+        }
+        satir.visibility = View.VISIBLE
     }
 
     override fun rotadanCikildi(konum: Location) {
