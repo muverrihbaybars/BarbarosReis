@@ -25,7 +25,7 @@ class SesDuzeyiTest {
     @Test
     fun kisikYariya() {
         val k = SesDuzeyi.uygula(dalga, SesDuzeyi.db(0))
-        for (i in dalga.indices step 97) assertEquals(dalga[i] * 0.501, k[i].toDouble(), 2.0)
+        for (i in dalga.indices step 97) assertEquals(dalga[i] * Math.pow(10.0, -6.0 / 20), k[i].toDouble(), 2.0)
         assertEquals(0.501f, SesDuzeyi.ttsDuzey(0), 0.01f)
         assertEquals(1f, SesDuzeyi.ttsDuzey(3), 0f)
     }
