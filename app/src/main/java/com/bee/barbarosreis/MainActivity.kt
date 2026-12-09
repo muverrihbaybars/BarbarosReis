@@ -51,6 +51,7 @@ import android.graphics.Typeface
 import android.view.Gravity
 import com.bee.barbarosreis.rota.RotaMotoru
 import com.bee.barbarosreis.ses.Seslendirici
+import com.bee.barbarosreis.ses.SesDuzeyi
 import com.bee.barbarosreis.arama.YerelArama
 import com.bee.barbarosreis.veri.Indirici
 import com.bee.barbarosreis.veri.VeriDeposu
@@ -1317,6 +1318,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         p.menu.add(0, 8, 7, if (HataKaydi.bos) "Hata kaydı" else "Hata kaydı •")
         p.menu.add(0, 9, 8, "Arka planda çalışma" + if (pilKisitli()) " •" else "")
         p.menu.add(0, 10, 9, "Sesli yönlendirme: " + if (seslendirici.kayitliSes) "Yazgı" else "Telefonun sesi")
+        p.menu.add(0, 11, 10, "Ses düzeyi: " + SesDuzeyi.adlar[seslendirici.duzey(seslendirici.cikis())].lowercase(java.util.Locale("tr", "TR")))
         p.setOnMenuItemClickListener {
             when (it.itemId) {
                 1 -> veriPenceresi()
@@ -1332,6 +1334,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
                 8 -> hataKaydiPenceresi()
                 9 -> pilAyariniSor(ilkSefer = false)
                 10 -> sesPenceresi()
+                11 -> sesDuzeyiPenceresi()
             }
             true
         }
@@ -1353,6 +1356,31 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             }
             .setNeutralButton("Yol adları" + if (seslendirici.yolAdiSayisi > 0) " ✓" else "") { _, _ -> yolAdlariPenceresi() }
             .setNegativeButton("Kapat", null)
+            .show()
+    }
+
+    /** Yönlendirme sesinin düzeyi; şu anki çıkış (hoparlör / Bluetooth / kablolu) için ayrı saklanır. */
+    private fun sesDuzeyiPenceresi() {
+        val c = seslendirici.cikis()
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Ses düzeyi: ${c.ad}")
+            .setSingleChoiceItems(SesDuzeyi.adlar, seslendirici.duzey(c)) { _, i ->
+                seslendirici.duzeyYaz(c, i)
+                if (!seslendirici.sessiz) seslendirici.konus("300 metre sonra sağa dönün.", true)
+            }
+            .setPositiveButton("Tamam", null)
+            .setNeutralButton("Bilgi") { _, _ ->
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("Ses düzeyi")
+                    .setMessage(
+                        "Telefon hoparlörü, Bluetooth (araç) ve kablolu çıkış için ayrı ayrı saklanır; " +
+                            "araca bağlanınca araçtaki düzey kendiliğinden kullanılır. Değiştirmek için o çıkış " +
+                            "bağlıyken bu pencereyi açın.\n\n\"Yüksek\" ve \"Çok yüksek\" Yazgı sesinde müziğin üstüne " +
+                            "çıkar; telefonun Türkçe sesinde yalnızca kısma çalışır. Genel ses, telefonun ses tuşlarıyla."
+                    )
+                    .setPositiveButton("Tamam", null)
+                    .show()
+            }
             .show()
     }
 

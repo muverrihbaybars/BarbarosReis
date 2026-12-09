@@ -30,6 +30,8 @@ class KayitliSes(
     private val nitelik: AudioAttributes,
     /** Telefonun sesiyle metni WAV dosyasına yazar; olmazsa null. Çağıran iş parçacığını bekletir. */
     private val sentez: (String) -> File?,
+    /** Çalarken uygulanacak kazanç (dB); çıkışa göre ayrı ses düzeyi ([SesDuzeyi]). */
+    private val kazancDb: () -> Double = { 0.0 },
 ) {
     private val c = context.applicationContext
     private val ses = c.getSystemService(AudioManager::class.java)
@@ -123,7 +125,7 @@ class KayitliSes(
                 if (i.nesil != nesil) continue
                 if (pcm == null) { i.yedek(); continue }
                 ses.requestAudioFocus(odak)
-                cal(pcm, i.nesil)
+                cal(SesDuzeyi.uygula(pcm, kazancDb()), i.nesil)
                 if (kuyruk.isEmpty()) ses.abandonAudioFocusRequest(odak)
             }
         } catch (_: InterruptedException) {

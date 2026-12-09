@@ -33,7 +33,9 @@ class Seslendirici(context: Context, private val hazir: (Boolean) -> Unit) :
     private val tts = TextToSpeech(context.applicationContext, this)
     private var calisiyor = false
     private val sentezBekleyen = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CountDownLatch>()
-    private val kayitli = KayitliSes(context, nitelik) { metin -> sentezle(metin) }
+    private val kayitli = KayitliSes(context, nitelik, { metin -> sentezle(metin) }) {
+        SesDuzeyi.db(duzey(SesDuzeyi.cikis(ses)))
+    }
     /** Çalınmayı bekleyen cümleler; hepsi bitince müzik eski sesine döner. */
     private val bekleyenler = HashSet<String>()
     private var sayac = 0
@@ -108,6 +110,14 @@ class Seslendirici(context: Context, private val hazir: (Boolean) -> Unit) :
 
     val kayitliVar: Boolean get() = kayitli.hazir
 
+    /** Şu an sesin gittiği çıkış (hoparlör / Bluetooth / kablolu). */
+    fun cikis(): SesDuzeyi.Cikis = SesDuzeyi.cikis(ses)
+
+    /** Bu çıkış için seçilen yönlendirme ses düzeyi (SesDuzeyi.adlar sırası). */
+    fun duzey(c: SesDuzeyi.Cikis): Int = ayar.getInt("duzey_" + c.name, SesDuzeyi.VARSAYILAN)
+
+    fun duzeyYaz(c: SesDuzeyi.Cikis, d: Int) = ayar.edit().putInt("duzey_" + c.name, d).apply()
+
     /** Kurulu bölge yol adı paketindeki ad sayısı. */
     val yolAdiSayisi: Int get() = kayitli.paketAdet
 
@@ -135,10 +145,13 @@ class Seslendirici(context: Context, private val hazir: (Boolean) -> Unit) :
             bekleyenler.add(id)
         }
         ses.requestAudioFocus(odak)
+        val p = android.os.Bundle().apply {
+            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, SesDuzeyi.ttsDuzey(duzey(cikis())))
+        }
         val r = tts.speak(
             metin,
             if (acil) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD,
-            null,
+            p,
             id
         )
         // Konuşma başlamadıysa müzik kısık kalmasın
