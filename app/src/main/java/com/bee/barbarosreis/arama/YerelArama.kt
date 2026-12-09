@@ -53,7 +53,7 @@ class YerelArama(dosya: File) {
             arrayOf(eslesme)
         ).use { c ->
             while (c.moveToNext()) {
-                val ad = c.getString(0)
+                val ad = c.getString(0) ?: continue
                 val nokta = Nokta(c.getDouble(5), c.getDouble(6))
                 var puan = c.getInt(7).toDouble()
                 val katAd = Katla.katla(ad)
@@ -64,7 +64,7 @@ class YerelArama(dosya: File) {
                     val km = Geo.mesafe(yakin, nokta) / 1000.0
                     puan -= 9.0 * ln(1.0 + km) // 1 km: -6, 10 km: -22, 100 km: -42
                 }
-                adaylar.add(Aday(Yer(ad, ayrinti(c.getString(1), c.getString(2), c.getString(3), c.getString(4), ad), nokta), puan))
+                adaylar.add(Aday(Yer(ad, ayrinti(c.yazi(1), c.yazi(2), c.yazi(3), c.yazi(4), ad), nokta), puan))
             }
         }
         // Aynı ad ve aynı ayrıntı bir kez görünsün
@@ -90,11 +90,12 @@ class YerelArama(dosya: File) {
                 val p = Nokta(c.getDouble(5), c.getDouble(6))
                 val m = Geo.mesafe(n, p)
                 // Yerleşim adları geniş alanı temsil eder; sokak ve yerleri öne al
-                val tur = c.getString(1)
+                val ad = c.getString(0) ?: continue
+                val tur = c.yazi(1)
                 val puan = if (tur in YERLESIMLER) m * 3 else m
                 if (puan < enIyiPuan) {
                     enIyiPuan = puan
-                    enIyi = Yer(c.getString(0), ayrinti(tur, c.getString(2), c.getString(3), c.getString(4), c.getString(0)), n)
+                    enIyi = Yer(ad, ayrinti(tur, c.yazi(2), c.yazi(3), c.yazi(4), ad), n)
                 }
             }
         }
@@ -105,6 +106,9 @@ class YerelArama(dosya: File) {
         val yer = listOf(mahalle, ilce, il).filter { it.isNotBlank() && it != ad }.distinct()
         return if (yer.isEmpty()) tur else "$tur · ${yer.joinToString(", ")}"
     }
+
+    /** Boş (NULL) sütun "" olur; Kotlin'de çökme olmasın. */
+    private fun android.database.Cursor.yazi(i: Int): String = getString(i) ?: ""
 
     companion object {
         private val YERLESIMLER = setOf("Şehir", "İlçe", "Köy", "Mahalle", "Mezra", "Mevki", "Ada")

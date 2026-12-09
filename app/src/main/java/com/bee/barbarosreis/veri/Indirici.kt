@@ -125,7 +125,9 @@ class Indirici(private val context: Context, private val depo: VeriDeposu) {
         var tamamSayisi = 0
         var hata: String? = null
         var bekleme: String? = null
+        var bulunan = 0
         dm.query(DownloadManager.Query().setFilterById(*idler.toLongArray()))?.use { c ->
+            bulunan = c.count
             val iDurum = c.getColumnIndex(DownloadManager.COLUMN_STATUS)
             val iInen = c.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)
             val iToplam = c.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
@@ -145,6 +147,8 @@ class Indirici(private val context: Context, private val depo: VeriDeposu) {
                 }
             }
         }
+        // İndirme bildirimden ya da "İndirilenler"den silindiyse sonsuza dek "İndiriliyor" kalmasın
+        if (bulunan < idler.size && hata == null) hata = "İndirme yarıda silinmiş"
         val beklenen = ayar.getLong("toplam", 0L)
         return Durum(
             indirilen = indirilen,

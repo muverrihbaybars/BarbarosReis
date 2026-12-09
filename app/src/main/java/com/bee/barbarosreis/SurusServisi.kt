@@ -208,10 +208,13 @@ class SurusServisi : Service() {
     private fun bitir() {
         YolculukKaydi(this).sil()
         val dinleyici = bitirDinleyici
-        if (dinleyici != null) {
-            // Ekran açık: sürüşü o bitirsin (hizmeti de o durdurur)
+        if (arkaPlan == null && dinleyici != null) {
+            // Ekran açık ve sürüşü o yürütüyor: o bitirsin (hizmeti de o durdurur)
             dinleyici()
         } else {
+            // Yönlendirme arka planda (ekran açılmış olsa bile henüz devralmadıysa) burada biter
+            arkaPlan?.kapat()
+            arkaPlan = null
             SurusOrtak.temizle()
             stopSelf()
         }

@@ -138,7 +138,8 @@ class Seslendirici(context: Context, private val hazir: (Boolean) -> Unit) :
 
     private fun telefonla(metin: String, acil: Boolean) {
         if (!calisiyor || sessiz) return
-        val id = "br-${sayac++}"
+        // Kayıtlı ses çözülemezse buraya kendi iş parçacığından da gelinir
+        val id = synchronized(this) { "br-${sayac++}" }
         synchronized(this) {
             // Silinen eski cümlelerin "durdu" haberi yeni cümle çalarken müziği açmasın
             if (acil) bekleyenler.clear()
