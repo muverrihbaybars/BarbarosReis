@@ -69,6 +69,18 @@ class Parcalayici(anahtarlar: Map<String, String>) {
 
     companion object {
         private val tr = Locale("tr", "TR")
+
+        /**
+         * Sabit komutlar ile bölge yol adı paketini birleştirir. Aynı söz ikisinde de varsa
+         * sabit komutun kaydı kullanılır (komutlar özenle denetlendi).
+         */
+        fun birlestir(temel: Map<String, String>, paket: Map<String, String>): Map<String, String> {
+            if (paket.isEmpty()) return temel
+            val m = LinkedHashMap<String, String>(temel.size + paket.size)
+            m.putAll(paket)
+            m.putAll(temel)
+            return m
+        }
         private fun kelimeler(s: String) = s.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
         private fun sonNokta(s: String) = s.endsWith(".") || s.endsWith("!") || s.endsWith("?")
         fun sade(s: String) = s.lowercase(tr).filter { it.isLetterOrDigit() }

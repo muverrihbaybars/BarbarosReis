@@ -108,6 +108,12 @@ class Seslendirici(context: Context, private val hazir: (Boolean) -> Unit) :
 
     val kayitliVar: Boolean get() = kayitli.hazir
 
+    /** Kurulu bölge yol adı paketindeki ad sayısı. */
+    val yolAdiSayisi: Int get() = kayitli.paketAdet
+
+    /** Yol adı paketi kurulunca/silinince yeniden yükler. */
+    fun paketiYenile() = kayitli.yenile()
+
     /** acil = true ise kuyruktaki eski cümleleri silip hemen konuşur. */
     fun konus(metin: String, acil: Boolean = false) {
         if (sessiz) return

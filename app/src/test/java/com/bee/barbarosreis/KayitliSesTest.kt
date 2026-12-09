@@ -88,4 +88,29 @@ class KayitliSesTest {
         assertEquals(Parca.Metin("D 100.", true), d[1])
         println("Kayıtlı ses: ${eylemler.size} eylem, bütün sabit cümleler kayıtta")
     }
+
+    @Test
+    fun yolAdiPaketi() {
+        val temel = listOf(File("../ses-uretim/parcalar.txt"), File("ses-uretim/parcalar.txt")).first { it.exists() }
+            .readLines().filter { it.isNotBlank() }.associate { l -> l.substringBefore('\t') to "temel" }
+        // Pakette sabit komutla aynı olan bir söz ("Sağa dönün.") olsa da komutun kaydı kullanılmalı
+        val paket = linkedMapOf("Atatürk Caddesi" to "paket/y00000.ogg", "D 100" to "paket/y00001.ogg",
+            "D100" to "paket/y00001.ogg", "Sağa dönün" to "paket/y00002.ogg", "1001. Sokak" to "paket/y00003.ogg")
+        val k = Parcalayici(Parcalayici.birlestir(temel, paket))
+        val r = k.parcala("200 metre sonra sağa dönün. Atatürk Caddesi. Sağdaki iki şeridi kullanın.")
+        assertEquals(4, r.size)
+        assertTrue(r.all { it is Parca.Kayit })
+        assertEquals(Parca.Kayit("paket/y00000.ogg", true), r[2])
+        assertEquals("temel", (r[1] as Parca.Kayit).dosya)
+        assertTrue(k.tamKayitli("Sola dönün. D 100."))
+        assertTrue(k.tamKayitli("Sola dönün. D100."))
+        assertTrue(k.tamKayitli("Hafif sağa dönün. 1001. Sokak."))
+        // Pakette olmayan ad telefona kalır, gerisi kayıttan
+        val y = k.parcala("Sola dönün. Bilinmeyen Sokak.")
+        assertTrue(y[0] is Parca.Kayit)
+        assertTrue(y.drop(1).any { it is Parca.Metin })
+        // Paket boşsa temel aynen kalır
+        assertTrue(Parcalayici.birlestir(temel, emptyMap()) === temel)
+        println("Kayıtlı ses: yol adı paketi komutlarla birlikte çalışıyor")
+    }
 }

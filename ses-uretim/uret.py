@@ -20,7 +20,13 @@ import soundfile as sf
 KOK = os.path.dirname(os.path.abspath(__file__))
 SES = os.environ.get("SES", "female-01")
 DENEME = 4
-PARCALAR = [s.rstrip("\n").split("\t") for s in open(os.path.join(KOK, "parcalar.txt"), encoding="utf-8") if s.strip()]
+# LISTE: başka bir liste (ör. yol adları); ONEK: dosya adı öneki; SINIR: saniye cinsinden süre sınırı
+LISTE = os.environ.get("LISTE") or os.path.join(KOK, "parcalar.txt")
+ONEK = os.environ.get("ONEK", "p")
+GENISLIK = 3 if ONEK == "p" else 5
+SINIR = float(os.environ.get("SINIR", "0"))
+DENEME = int(os.environ.get("DENEME", DENEME))
+PARCALAR = [s.rstrip("\n").split("\t")[:2] for s in open(LISTE, encoding="utf-8") if s.strip()]
 
 
 def tr_kucuk(s):
@@ -95,9 +101,13 @@ def main():
 
     os.makedirs("cikti/wav", exist_ok=True)
     rapor = []
+    basla = time.time()
     for i, (anahtar, metin) in enumerate(PARCALAR):
         if i % sayi != no:
             continue
+        if SINIR and time.time() - basla > SINIR:
+            print(f"Süre sınırı: {i}. parçada durdu", flush=True)
+            break
         hedef = sade(metin)
         beklenen = max(0.5, len(hedef) * 0.075)
         en_iyi = None
@@ -127,7 +137,7 @@ def main():
             rapor.append((i, anahtar, "YOK", "", "", "", ""))
             continue
         ceza, x, duyulan, c, sure, d = en_iyi
-        sf.write(f"cikti/wav/p{i:03d}.wav", x, RATE, subtype="PCM_16")
+        sf.write(f"cikti/wav/{ONEK}{i:0{GENISLIK}d}.wav", x, RATE, subtype="PCM_16")
         rapor.append((i, anahtar, f"{c:.3f}", f"{sure:.2f}", str(d + 1), duyulan, "ŞÜPHELİ" if ceza > 0.08 else ""))
     with open(f"cikti/rapor-{no}.tsv", "w", encoding="utf-8") as f:
         for r in rapor:

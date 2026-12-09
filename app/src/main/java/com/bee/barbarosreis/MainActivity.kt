@@ -1348,8 +1348,100 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
                 d.dismiss()
                 if (!seslendirici.sessiz) seslendirici.konus("300 metre sonra sağa dönün. Sağdaki iki şeridi kullanın.", true)
             }
+            .setNeutralButton("Yol adları" + if (seslendirici.yolAdiSayisi > 0) " ✓" else "") { _, _ -> yolAdlariPenceresi() }
             .setNegativeButton("Kapat", null)
             .show()
+    }
+
+    /** Bölge yol adı ses paketi: adlar da Yazgı sesiyle söylenir. */
+    private fun yolAdlariPenceresi() {
+        val paket = com.bee.barbarosreis.ses.SesPaketi(this)
+        val mb = { b: Long -> String.format(java.util.Locale("tr", "TR"), "%.0f MB", b / 1048576.0) }
+        var secilen: com.bee.barbarosreis.ses.SesPaketi.Bilgi? = null
+        val pencere = MaterialAlertDialogBuilder(this)
+            .setTitle("Yol adları Yazgı sesiyle")
+            .setMessage(
+                (if (paket.kurulu)
+                    "Kurulu: ${seslendirici.yolAdiSayisi} yol adı (${paket.kuruluBolge}), ${mb(paket.boyut())}.\n\n"
+                else "Şimdi yol adları telefonun sesiyle okunuyor (bir cümlede iki ses).\n\n") +
+                    "Paket, bölgedeki yol adlarını da Yazgı sesiyle söyletir. Pakette olmayan adlar telefonun sesiyle okunur.\n\nDenetleniyor…"
+            )
+            .setPositiveButton("İndir") { _, _ -> secilen?.let { yolAdlariniIndir(paket, it) } }
+            .setNegativeButton("Kapat", null)
+            .apply { if (paket.kurulu) setNeutralButton("Sil") { _, _ ->
+                paket.sil(); seslendirici.paketiYenile()
+                Toast.makeText(this@MainActivity, "Yol adı paketi silindi", Toast.LENGTH_SHORT).show()
+            } }
+            .show()
+        pencere.getButton(android.content.DialogInterface.BUTTON_POSITIVE)?.visibility = View.GONE
+        Thread {
+            val bilgi = try { paket.bilgiGetir() } catch (e: Exception) {
+                HataKaydi.yaz("SES", "Yol adı paketi bilgisi alınamadı: ${e.message}"); null
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed || !pencere.isShowing) return@runOnUiThread
+                val bas = if (paket.kurulu)
+                    "Kurulu: ${seslendirici.yolAdiSayisi} yol adı (${paket.kuruluBolge}), ${mb(paket.boyut())}.\n\n"
+                else "Şimdi yol adları telefonun sesiyle okunuyor (bir cümlede iki ses).\n\n"
+                when {
+                    bilgi == null -> pencere.setMessage(bas + "Paket bilgisi alınamadı (internet yok ya da paket henüz hazır değil).")
+                    paket.kurulu && paket.kuruluSurum >= bilgi.surum -> pencere.setMessage(bas + "Paket güncel.")
+                    else -> {
+                        pencere.setMessage(bas + (if (paket.kurulu) "Yeni sürüm var: " else "") +
+                            "${bilgi.adet} yol adı (${bilgi.bolge}), ${mb(bilgi.boyut)}. Wi-Fi önerilir.")
+                        secilen = bilgi
+                        pencere.getButton(android.content.DialogInterface.BUTTON_POSITIVE)?.apply {
+                            text = if (paket.kurulu) "Güncelle" else "İndir"
+                            visibility = View.VISIBLE
+                        }
+                    }
+                }
+            }
+        }.start()
+    }
+
+    private fun yolAdlariniIndir(paket: com.bee.barbarosreis.ses.SesPaketi, bilgi: com.bee.barbarosreis.ses.SesPaketi.Bilgi) {
+        val iptal = java.util.concurrent.atomic.AtomicBoolean(false)
+        val ilerleme = MaterialAlertDialogBuilder(this)
+            .setTitle("Yol adları indiriliyor")
+            .setMessage("Başlıyor…")
+            .setCancelable(false)
+            .setNegativeButton("Vazgeç") { _, _ -> iptal.set(true) }
+            .show()
+        Thread {
+            val hata = try {
+                paket.indirKur(bilgi, { n, t ->
+                    runOnUiThread {
+                        if (ilerleme.isShowing) ilerleme.setMessage(
+                            if (t > 0) "%${n * 100 / t}  (${n / 1048576} / ${t / 1048576} MB)" else "${n / 1048576} MB"
+                        )
+                    }
+                }, { iptal.get() })
+                null
+            } catch (e: com.bee.barbarosreis.ses.SesPaketi.Iptal) {
+                ""
+            } catch (e: Exception) {
+                HataKaydi.yaz("SES", "Yol adı paketi indirilemedi: ${e.message}")
+                e.message ?: "bilinmeyen hata"
+            }
+            if (hata == null) seslendirici.paketiYenile()
+            runOnUiThread {
+                if (ilerleme.isShowing) ilerleme.dismiss()
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                when {
+                    hata == null -> {
+                        Toast.makeText(this, "${bilgi.adet} yol adı kuruldu", Toast.LENGTH_LONG).show()
+                        val ornek = try {
+                            com.bee.barbarosreis.ses.SesPaketi.dizin(this).keys.firstOrNull { it.contains(' ') && !it.any(Char::isDigit) }
+                        } catch (_: Exception) { null } ?: "Atatürk Caddesi"
+                        if (!seslendirici.sessiz) b.root.postDelayed({
+                            seslendirici.konus("200 metre sonra sağa dönün. $ornek.", true)
+                        }, 1500)
+                    }
+                    hata.isNotEmpty() -> Toast.makeText(this, "İndirilemedi: $hata", Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
     }
 
     private fun gorunumPenceresi() {

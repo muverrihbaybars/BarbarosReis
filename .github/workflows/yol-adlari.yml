@@ -1,0 +1,155 @@
+name: Yol adı ses paketi
+
+# Düzce–Sakarya–Bolu çevresindeki yol adlarını yazgı-tts-1 (female-01) ile seslendirir,
+# Whisper ile denetler ve "ses-paketi" sürümüne yol-adlari.zip olarak koyar.
+# Uygulama paketi ⋮ → "Sesli yönlendirme" → "Yol adları" ile indirir.
+on:
+  workflow_dispatch:
+    inputs:
+      azami:
+        description: 'En çok kaç ad (önem sırasıyla)'
+        default: '10000'
+  push:
+    branches: [ main ]
+    paths:
+      - 'ses-uretim/yol_adlari.py'
+      - '.github/workflows/yol-adlari.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yol-adlari
+  cancel-in-progress: true
+
+env:
+  PBF_URL: https://download.geofabrik.de/europe/turkey-latest.osm.pbf
+  BOLGE: '29.90,40.10,32.65,41.25'   # Düzce, Sakarya, Bolu (batı, güney, doğu, kuzey)
+  PARCA: '20'
+
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Bölgedeki yollar
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool > /dev/null
+          pip install -q osmium
+          curl -fsSL --retry 6 --retry-delay 20 --retry-all-errors -o turkey.osm.pbf "$PBF_URL"
+          osmium extract -b "$BOLGE" turkey.osm.pbf -o bolge.osm.pbf --overwrite
+          osmium tags-filter bolge.osm.pbf w/highway -o yollar.osm.pbf --overwrite
+          python ses-uretim/yol_adlari.py yollar.osm.pbf yol_adlari.txt "${{ github.event.inputs.azami || '10000' }}"
+          wc -l yol_adlari.txt
+          head -40 yol_adlari.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: liste
+          path: yol_adlari.txt
+
+  uret:
+    needs: liste
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        parca: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: liste
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Kurulum
+        run: |
+          python -m pip install -U pip
+          pip install soundfile num2words faster-whisper "yazgi-tts[hub] @ https://huggingface.co/erkamk/yazgi-tts-1/resolve/main/dist/yazgi_tts-0.1.0-py3-none-any.whl"
+      - name: Seslendir ve denetle
+        env:
+          LISTE: yol_adlari.txt
+          ONEK: y
+          DENEME: '3'
+          SINIR: '16800'   # 4 sa 40 dk; işin süresi dolmadan biten kısım kaydedilir
+        run: python ses-uretim/uret.py ${{ matrix.parca }} $PARCA
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wav-${{ matrix.parca }}
+          path: cikti/
+
+  paket:
+    needs: [liste, uret]
+    if: always() && needs.liste.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: liste
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wav-*
+          path: ham
+          merge-multiple: true
+      - name: Opus'a çevir ve paketle
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg zip > /dev/null
+          mkdir -p paket
+          for f in ham/wav/*.wav; do
+            ffmpeg -loglevel error -y -i "$f" -c:a libopus -b:a 24k -ac 1 -ar 48000 "paket/$(basename "${f%.wav}").ogg"
+          done
+          cat ham/rapor-*.tsv 2>/dev/null | sort -n > yol-adlari-rapor.tsv || true
+          TARIH=$(date -u +%Y%m%d)
+          python3 - "$TARIH" <<'PY'
+          import json, os, sys
+          satirlar = [l.rstrip("\n").split("\t") for l in open("yol_adlari.txt", encoding="utf-8") if l.strip()]
+          supheli = set()
+          if os.path.exists("yol-adlari-rapor.tsv"):
+              for r in open("yol-adlari-rapor.tsv", encoding="utf-8"):
+                  r = r.rstrip("\n").split("\t")
+                  # Whisper'ın çok farklı duyduğu kayıtlar pakete girmez (telefon sesi okur)
+                  if len(r) > 2 and r[2] not in ("", "YOK") and float(r[2]) > 0.25:
+                      supheli.add(int(r[0]))
+          dizin = []
+          for i, s in enumerate(satirlar):
+              d = f"y{i:05d}.ogg"
+              if i in supheli or not os.path.exists("paket/" + d):
+                  if os.path.exists("paket/" + d):
+                      os.remove("paket/" + d)
+                  continue
+              for a in [s[0]] + [t for t in (s[2].split("|") if len(s) > 2 else []) if t]:
+                  dizin.append([a, d])
+          adet = len({d for _, d in dizin})
+          json.dump({"ses": "yazgı-tts-1 female-01", "bolge": "Düzce, Sakarya, Bolu", "surum": sys.argv[1],
+                     "parcalar": dizin}, open("paket/dizin.json", "w", encoding="utf-8"), ensure_ascii=False)
+          print(adet, "/", len(satirlar), "ad pakette;", len(supheli), "şüpheli dışarıda")
+          open("adet.txt", "w").write(str(adet))
+          PY
+          (cd paket && zip -q -0 -r ../yol-adlari.zip .)
+          BOYUT=$(stat -c %s yol-adlari.zip)
+          ADET=$(cat adet.txt)
+          echo "{\"surum\":\"$TARIH\",\"adet\":$ADET,\"boyut\":$BOYUT,\"bolge\":\"Düzce, Sakarya, Bolu\",\"url\":\"https://github.com/$GITHUB_REPOSITORY/releases/download/ses-paketi/yol-adlari.zip\"}" > yol-adlari.json
+          cat yol-adlari.json
+          echo "::notice title=Yol adı paketi::$ADET ad, $((BOYUT / 1048576)) MB"
+      - name: Örnek dinleme dosyası
+        run: |
+          ls paket/*.ogg | head -25 > ilk.txt
+          adet=$(wc -l < ilk.txt)
+          girdi=""; for f in $(cat ilk.txt); do girdi="$girdi -i $f"; done
+          ffmpeg -loglevel error -y $girdi -filter_complex "$(for i in $(seq 0 $((adet-1))); do printf "[$i:a]apad=pad_dur=0.5[a$i];"; done)$(for i in $(seq 0 $((adet-1))); do printf "[a$i]"; done)concat=n=$adet:v=0:a=1" -b:a 96k yol-adlari-ornek.mp3
+          head -25 yol_adlari.txt | cut -f1,2
+      - name: Sürüme koy
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view ses-paketi -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create ses-paketi -R "$GITHUB_REPOSITORY" --prerelease --latest=false \
+              --title "Yol adı ses paketi (Yazgı)" --notes "Düzce–Sakarya–Bolu yol adları, yazgı-tts-1 kadın 1. Uygulama içinden indirilir."
+          gh release upload ses-paketi yol-adlari.zip yol-adlari.json yol-adlari-rapor.tsv yol-adlari-ornek.mp3 \
+            -R "$GITHUB_REPOSITORY" --clobber

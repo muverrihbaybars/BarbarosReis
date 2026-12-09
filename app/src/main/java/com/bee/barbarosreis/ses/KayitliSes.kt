@@ -38,7 +38,7 @@ class KayitliSes(
         .setOnAudioFocusChangeListener { }
         .build()
 
-    val parcalayici: Parcalayici = try {
+    private val temel: Map<String, String> = try {
         val j = JSONObject(c.assets.open("ses/dizin.json").bufferedReader().use { it.readText() })
         val a = j.getJSONArray("parcalar")
         val m = HashMap<String, String>()
@@ -46,10 +46,37 @@ class KayitliSes(
             val p = a.getJSONArray(i)
             m[p.getString(0)] = p.getString(1)
         }
-        Parcalayici(m)
+        m
     } catch (e: Exception) {
         HataKaydi.yaz("SES", "Kayıtlı ses dizini açılamadı: ${e.message}")
-        Parcalayici(emptyMap())
+        emptyMap()
+    }
+
+    /** Kurulu yol adı sayısı (paket yoksa 0). */
+    @Volatile var paketAdet = 0
+        private set
+
+    /** Sabit komutlar + kuruluysa bölge yol adı paketi ([SesPaketi]). */
+    @Volatile var parcalayici: Parcalayici = olustur()
+        private set
+
+    private fun olustur(): Parcalayici {
+        val paket = if (temel.isEmpty()) emptyMap() else try {
+            SesPaketi.dizin(c)
+        } catch (e: Exception) {
+            HataKaydi.yaz("SES", "Yol adı paketi açılamadı: ${e.message}")
+            emptyMap()
+        }
+        paketAdet = paket.values.toSet().size
+        return Parcalayici(Parcalayici.birlestir(temel, paket))
+    }
+
+    /** Yol adı paketi kurulunca ya da silinince çağrılır. */
+    fun yenile() {
+        Thread({
+            parcalayici = olustur()
+            onbellek.evictAll()
+        }, "SesPaketi").start()
     }
 
     val hazir: Boolean get() = !parcalayici.bos
@@ -167,7 +194,16 @@ class KayitliSes(
     private fun kayit(dosya: String): ShortArray? {
         onbellek.get(dosya)?.let { return it }
         return try {
-            c.assets.openFd("ses/$dosya").use { fd ->
+            if (dosya.startsWith(SesPaketi.ONEK)) {
+                val f = java.io.File(SesPaketi.klasor(c), dosya.removePrefix(SesPaketi.ONEK))
+                val ex = MediaExtractor()
+                try {
+                    ex.setDataSource(f.absolutePath)
+                    coz(ex)
+                } finally {
+                    ex.release()
+                }
+            } else c.assets.openFd("ses/$dosya").use { fd ->
                 val ex = MediaExtractor()
                 try {
                     ex.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
