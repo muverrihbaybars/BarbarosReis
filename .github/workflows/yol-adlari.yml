@@ -2,18 +2,13 @@ name: Yol adı ses paketi
 
 # Düzce–Sakarya–Bolu çevresindeki yol adlarını yazgı-tts-1 (female-01) ile seslendirir,
 # Whisper ile denetler ve "ses-paketi" sürümüne yol-adlari.zip olarak koyar.
-# Uygulama paketi ⋮ → "Sesli yönlendirme" → "Yol adları" ile indirir.
+# Yalnızca elle başlatılır (Bee istediğinde). Uygulama paketi ⋮ → "Sesli yönlendirme" → "Yol adları" ile indirir.
 on:
   workflow_dispatch:
     inputs:
       azami:
         description: 'En çok kaç ad (önem sırasıyla)'
         default: '10000'
-  push:
-    branches: [ main ]
-    paths:
-      - 'ses-uretim/yol_adlari.py'
-      - '.github/workflows/yol-adlari.yml'
 
 permissions:
   contents: write

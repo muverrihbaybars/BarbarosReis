@@ -985,7 +985,10 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
                 trafikEki(gecikme)
             // İlerideki kaza, kapalı yol, çalışma, yoğunluk için sesli uyarı
             val hiz = sonKonum?.let { if (it.hasSpeed()) it.speed.toDouble() else 0.0 } ?: 0.0
-            RotaTrafigi.siradakiUyari(rotaOlaylari, sonIlerleme, hiz, soylenenOlaylar)?.let { o ->
+            // Manevra komutlarının söylendiği bölgede (yaklaşık son 12 saniye / 250 m) trafik uyarısı
+            // bekletilir; manevradan sonra söylenir. Böylece "sağa dönün" ile üst üste binmez.
+            val manevraYakin = durum.manevraUzaklik < maxOf(250.0, hiz * 12)
+            if (!manevraYakin) RotaTrafigi.siradakiUyari(rotaOlaylari, sonIlerleme, hiz, soylenenOlaylar)?.let { o ->
                 soylenenOlaylar.add(o.anahtar)
                 RotaTrafigi.soz(o)?.let { seslendirici.konus(it, false) }
             }

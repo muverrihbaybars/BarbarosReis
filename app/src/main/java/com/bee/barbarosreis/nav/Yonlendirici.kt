@@ -64,6 +64,8 @@ class Yonlendirici(
         val asim: Boolean = false,
         /** İlerideki kavşağın şeritleri (soldan sağa); gösterilecek bir şey yoksa null. */
         val seritler: List<Serit>? = null,
+        /** Sıradaki sesli manevraya kalan metre (yoksa sonsuz); trafik uyarısı araya girmesin diye. */
+        val manevraUzaklik: Double = Double.POSITIVE_INFINITY,
     )
 
     var rota: Rota? = null
@@ -296,7 +298,7 @@ class Yonlendirici(
             Durum(
                 Komutlar.ok(adim), Komutlar.mesafeYazi(uzaklik),
                 eylem.removeSuffix("."), if (varis) "" else adim.okunacakAd,
-                kalanSure, kalanMesafe, sinir, asim, seritler
+                kalanSure, kalanMesafe, sinir, asim, seritler, uzaklik
             )
         )
 

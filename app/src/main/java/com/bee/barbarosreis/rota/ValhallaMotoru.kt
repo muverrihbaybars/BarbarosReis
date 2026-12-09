@@ -13,10 +13,12 @@ import java.io.File
 class ValhallaMotoru(private val context: Context, private val tar: File) : RotaMotoru {
 
     private var valhalla: Valhalla? = null
+    /** kapat()'tan sonra motor yeniden açılmaz (veri değiştirilirken eski dosyayı açmasın). */
+    @Volatile private var kapali = false
 
     @Synchronized
     private fun motor(): Valhalla =
-        valhalla ?: Valhalla(context, ValhallaConfigFactory.usingTileExtract(tar.absolutePath))
+        valhalla ?: if (kapali) throw IllegalStateException("Telefon içi rota motoru kapatıldı") else Valhalla(context, ValhallaConfigFactory.usingTileExtract(tar.absolutePath))
             .also { valhalla = it }
 
     /** Arka planda önceden açmak için (ilk rota beklemesin). */
@@ -26,6 +28,7 @@ class ValhallaMotoru(private val context: Context, private val tar: File) : Rota
 
     @Synchronized
     fun kapat() {
+        kapali = true
         runCatching { valhalla?.close() }
         valhalla = null
     }
