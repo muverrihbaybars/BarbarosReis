@@ -10,6 +10,6 @@ Kişisel, reklamsız, çevrimdışı çalışacak Türkçe navigasyon uygulamas�
 
 ## Derleme
 GitHub'a her gönderimde `.github/workflows/apk.yml` APK'yı derler ve **Releases** sayfasına koyar.
-`keystore/` içindeki test anahtarı her sürümün eskisinin üstüne kurulabilmesi içindir; kişisel kullanım içindir.
+APK, depoda bulunmayan sabit bir anahtarla imzalanır: anahtar ve parolası GitHub gizlilerindedir (`BR_IMZA_ANAHTARI` = .jks dosyasının base64 hâli, `BR_IMZA_PAROLASI`). Böylece her sürüm eskisinin üstüne kurulur. Gizliler yoksa `apk.yml` sürüm yayımlamaz; dal denetimi ve yerel derleme Android'in deneme anahtarını kullanır.
 
 Harita verisi © OpenStreetMap katkıda bulunanlar, OpenFreeMap.

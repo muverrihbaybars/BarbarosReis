@@ -22,23 +22,33 @@ android {
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 
+    // İmza anahtarı depoda DEĞİL: GitHub gizlilerinden (BR_IMZA_ANAHTARI, BR_IMZA_PAROLASI)
+    // apk.yml dosyaya yazar ve yolunu BR_IMZA_DOSYASI ile verir. Yoksa (dal denetimi,
+    // yerel derleme) Android'in kendi deneme anahtarı kullanılır; o APK telefondakinin
+    // üstüne kurulmaz, yalnızca denetim içindir.
+    val imzaDosyasi = System.getenv("BR_IMZA_DOSYASI")?.takeIf { it.isNotBlank() }?.let { file(it) }
+    val imzaParolasi = System.getenv("BR_IMZA_PAROLASI")?.takeIf { it.isNotBlank() }
+    val sabitImzaVar = imzaDosyasi != null && imzaDosyasi.exists() && imzaParolasi != null
+
     signingConfigs {
         // Sabit anahtar: her yeni APK eskisinin üstüne kurulabilsin diye.
-        create("sabit") {
-            storeFile = file("../keystore/barbaros-test.jks")
-            storePassword = "barbaros"
-            keyAlias = "barbaros"
-            keyPassword = "barbaros"
+        if (sabitImzaVar) {
+            create("sabit") {
+                storeFile = imzaDosyasi
+                storePassword = imzaParolasi
+                keyAlias = System.getenv("BR_IMZA_TAKMA_ADI")?.takeIf { it.isNotBlank() } ?: "barbaros"
+                keyPassword = imzaParolasi
+            }
         }
     }
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("sabit")
+            if (sabitImzaVar) signingConfig = signingConfigs.getByName("sabit")
         }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("sabit")
+            if (sabitImzaVar) signingConfig = signingConfigs.getByName("sabit")
         }
     }
 

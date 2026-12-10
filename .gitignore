@@ -3,3 +3,8 @@ build/
 local.properties
 *.iml
 .idea/
+
+# İmza anahtarı asla depoya girmez
+*.jks
+*.keystore
+keystore.properties
