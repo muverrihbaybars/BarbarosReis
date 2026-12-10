@@ -69,6 +69,7 @@ class ArkaPlanSurusu(
     private val motor = KarmaMotor({ valhalla })
     private var seslendirici: Seslendirici? = null
     private var hesaplaniyor = false
+    private var sonDeneme = -15_000L
     private var sonKonum: Location? = null
     private var kapandi = false
     private var sonBildirim = ""
@@ -80,17 +81,21 @@ class ArkaPlanSurusu(
         val s = Seslendirici(c) { tamam ->
             if (!tamam) HataKaydi.yaz("SES", "Arka planda Türkçe ses açılamadı")
         }
-        s.sessiz = ilkSessiz0
+        s.sessiz = sessizDurum
         seslendirici = s
         rota?.let { yonlendirici.baslat(it, ilk = false) }
         konumuAc()
     }
 
-    private val ilkSessiz0 = ilkSessiz
+    /**
+     * Bildirimden açılıp kapatılabilir. Ayrı tutulur: ekran geri alınca (seslendirici kapanmışken)
+     * de son seçim okunabilsin; yoksa bildirimden "Sessiz" yapılan yolculuk ekranda sesli sürerdi.
+     */
+    private var sessizDurum = ilkSessiz
 
     var sessiz: Boolean
-        get() = seslendirici?.sessiz ?: ilkSessiz0
-        set(v) { seslendirici?.sessiz = v }
+        get() = sessizDurum
+        set(v) { sessizDurum = v; seslendirici?.sessiz = v }
 
     @SuppressLint("MissingPermission")
     private fun konumuAc() {
@@ -114,7 +119,12 @@ class ArkaPlanSurusu(
         sonKonum = k
         kayit.dokun()
         if (rota == null) {
-            if (!hesaplaniyor) yeniRota(Konum.den(k), ilkRota = true)
+            // İnternet ve telefon içi veri yoksa her saniye yeniden denenip hata kaydı dolmasın
+            val simdi = android.os.SystemClock.elapsedRealtime()
+            if (!hesaplaniyor && simdi - sonDeneme >= 15_000) {
+                sonDeneme = simdi
+                yeniRota(Konum.den(k), ilkRota = true)
+            }
             return
         }
         // Ağ konumu yönlendirmeye karışmasın

@@ -224,8 +224,15 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     }
 
     private val bitirDinleyici: () -> Unit = {
-        runOnUiThread { if (mod == Mod.SURUS && !isDestroyed) surusuBitir() }
+        runOnUiThread {
+            if (isDestroyed) return@runOnUiThread
+            if (mod == Mod.SURUS) surusuBitir()
+            else { SurusOrtak.temizle(); SurusServisi.durdur(this) } // hizmet sahipsiz kalmasın
+        }
     }
+
+    /** Varıştan 8 sn sonra sürüşü bitirir; bu arada yeni sürüş başlarsa iptal edilir. */
+    private val varisBitir = Runnable { if (mod == Mod.SURUS) surusuBitir() }
 
     private val geri = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
@@ -619,9 +626,14 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         if (mod == Mod.SURUS) {
             if (simulasyon == null) yolculukKaydi.dokun()
             yonlendirici.konumGeldi(k)
-            if (!tahmin && iyi && yonlendirici.rotada) {
-                tabanIlerleme = yonlendirici.ilerlemeMetre
-                tabanHiz = if (k.hasSpeed()) k.speed else 0f
+            if (!tahmin && iyi) {
+                if (yonlendirici.rotada) {
+                    tabanIlerleme = yonlendirici.ilerlemeMetre
+                    tabanHiz = if (k.hasSpeed()) k.speed else 0f
+                } else {
+                    // Rotadan çıkıldı: eski rota üzerindeki son yerden tahmin yapılmasın
+                    tabanHiz = 0f
+                }
             }
             // Ok: rotaya oturtulmuş konum; rotadan uzaksa ham konum
             val lc = map?.locationComponent
@@ -863,6 +875,8 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         val r = rota ?: return
         // Arka planda süren bir yönlendirme kaldıysa iki ses aynı anda konuşmasın
         SurusServisi.geriAl()
+        // Önceki yolculuğun varış sonrası "bitir"i yeni yolculuğu kapatmasın
+        b.root.removeCallbacks(varisBitir)
         mod = Mod.SURUS
         b.aramaKart.visibility = View.GONE
         b.sonucKart.visibility = View.GONE
@@ -927,6 +941,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         yolculukKaydi.sil()
         b.root.removeCallbacks(trafikYenileyici)
         b.root.removeCallbacks(tunelBekcisi)
+        b.root.removeCallbacks(varisBitir)
         tahminde = false
         simulasyon?.dur()
         simulasyon = null
@@ -957,6 +972,18 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         SurusOrtak.hedef = hedef
         SurusOrtak.kacin = kapaliBilinen.toList()
         SurusOrtak.sessiz = seslendirici.sessiz
+    }
+
+    /**
+     * Sürüşte rota değişti (yeniden hesap ya da trafik): yönlendirmeyi yeni rotaya geçirir.
+     * Tünel tahmininin dayanağı da yeni rotaya göre kurulur; yoksa GPS kesilince ok eski
+     * rotanın metresiyle yeni rotada yanlış yere sıçrardı.
+     */
+    private fun yeniRotayaGec(r: Rota) {
+        yonlendirici.baslat(r, ilk = false)
+        if (simulasyon == null) ortagiYaz()
+        sonKonum?.let { yonlendirici.konumGeldi(it) }
+        if (yonlendirici.rotada) tabanIlerleme = yonlendirici.ilerlemeMetre else tabanHiz = 0f
     }
 
     private fun varisSaati(sn: Double): String =
@@ -1051,16 +1078,15 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         val kacin = kapaliBilinen.toList()
         arkaPlanda({ motor.hesapla(bas, y.nokta, yon, kacin) }) { s ->
             hesaplaniyor = false
-            if (mod != Mod.SURUS) return@arkaPlanda
+            // Bu arada sürüş bitip başka hedefe yeni sürüş başladıysa eski hedefin rotası kullanılmaz
+            if (mod != Mod.SURUS || hedef !== y) return@arkaPlanda
             s.onSuccess { r ->
                 rota = r
                 rotayiCiz(r)
                 // Elimizdeki olayları yeni rotaya oturt (yeni istek atmadan)
                 rotaOlaylari = RotaTrafigi.oturt(r, hamOlaylar)
                 olaylariCiz()
-                yonlendirici.baslat(r, ilk = false)
-                if (simulasyon == null) ortagiYaz()
-                sonKonum?.let { yonlendirici.konumGeldi(it) }
+                yeniRotayaGec(r)
             }.onFailure {
                 HataKaydi.yaz("ROTA", "Yeniden hesap başarısız", it)
                 b.manevraMetni.text = "Rota alınamadı, tekrar denenecek"
@@ -1070,7 +1096,8 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
 
     override fun varildi() {
         simulasyon?.dur()
-        b.root.postDelayed({ if (mod == Mod.SURUS) surusuBitir() }, 8000)
+        b.root.removeCallbacks(varisBitir)
+        b.root.postDelayed(varisBitir, 8000)
     }
 
     // ---------------------------------------------------------------- Trafik (4. aşama)
@@ -1147,7 +1174,12 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
     private fun trafigiUygula(eski: Rota, s: TrafikPlani.Sonuc) {
         trafikBilinen = true
         hamOlaylar = s.hamOlaylar
-        kapaliBilinen.addAll(s.kapaliNoktalar)
+        // Aynı kapalı yol her 5 dakikada yeniden bildirilir; listeye bir kez girsin
+        // (rota isteği en çok 40 nokta taşır, tekrarlar yeni kapalı yolları dışarıda bırakmasın)
+        for (n in s.kapaliNoktalar) {
+            if (kapaliBilinen.none { com.bee.barbarosreis.rota.Geo.mesafe(it, n) < 100 }) kapaliBilinen.add(n)
+        }
+        if (mod == Mod.SURUS && simulasyon == null) SurusOrtak.kacin = kapaliBilinen.toList()
         var olaylar = s.olaylar
         if (s.rota !== eski && mod == Mod.SURUS && simulasyon != null) {
             // Deneme sürüşü eski rotada ilerliyor; rotayı değiştirme, sadece uyar
@@ -1158,8 +1190,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
             rotayiCiz(s.rota)
             if (mod == Mod.SURUS) {
                 sonIlerleme = 0.0
-                yonlendirici.baslat(s.rota, ilk = false)
-                if (simulasyon == null) ortagiYaz()
+                yeniRotayaGec(s.rota)
             } else {
                 kameraySigdir(s.rota)
             }
@@ -1318,7 +1349,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         p.menu.add(0, 8, 7, if (HataKaydi.bos) "Hata kaydı" else "Hata kaydı •")
         p.menu.add(0, 9, 8, "Arka planda çalışma" + if (pilKisitli()) " •" else "")
         p.menu.add(0, 10, 9, "Sesli yönlendirme: " + if (seslendirici.kayitliSes) "Yazgı" else "Telefonun sesi")
-        p.menu.add(0, 11, 10, "Ses düzeyi: " + SesDuzeyi.adlar[seslendirici.duzey(seslendirici.cikis())].lowercase(java.util.Locale("tr", "TR")))
+        p.menu.add(0, 11, 10, "Ses düzeyi: " + SesDuzeyi.adlar[seslendirici.duzey(seslendirici.cikis()).coerceIn(SesDuzeyi.adlar.indices)].lowercase(java.util.Locale("tr", "TR")))
         p.setOnMenuItemClickListener {
             when (it.itemId) {
                 1 -> veriPenceresi()
@@ -2025,6 +2056,7 @@ class MainActivity : AppCompatActivity(), Yonlendirici.Dinleyici {
         bildirimIscisi.shutdown()
         b.root.removeCallbacks(trafikYenileyici)
         b.root.removeCallbacks(genelBakisBitir)
+        b.root.removeCallbacks(varisBitir)
         veriIscisi.shutdown()
         b.mapView.onDestroy()
         super.onDestroy()

@@ -111,10 +111,13 @@ object Komutlar {
     }
 
     /** Ekran için mesafe: "350 m", "1,4 km". */
-    fun mesafeYazi(d: Double): String = when {
-        d < 1000 -> "${((d / 10).roundToInt() * 10).coerceAtLeast(0)} m"
-        d < 10000 -> String.format(tr, "%.1f km", d / 1000)
-        else -> "${(d / 1000).roundToInt()} km"
+    fun mesafeYazi(d: Double): String {
+        val m = ((d / 10).roundToInt() * 10).coerceAtLeast(0)
+        return when {
+            m < 1000 -> "$m m" // 995 m "1000 m" değil "1,0 km" yazılsın
+            d < 9950 -> String.format(tr, "%.1f km", d / 1000)
+            else -> "${(d / 1000).roundToInt()} km"
+        }
     }
 
     fun sureSoz(sn: Double): String {
@@ -128,7 +131,7 @@ object Komutlar {
 
     fun sureYazi(sn: Double): String {
         val dk = ceil(sn / 60.0).toInt().coerceAtLeast(1)
-        return if (dk < 60) "$dk dk" else "${dk / 60} sa ${dk % 60} dk"
+        return if (dk < 60) "$dk dk" else if (dk % 60 == 0) "${dk / 60} sa" else "${dk / 60} sa ${dk % 60} dk"
     }
 
     private fun sayi(n: Int) = when (n) { 2 -> "iki"; 3 -> "üç"; 4 -> "dört"; else -> n.toString() }
