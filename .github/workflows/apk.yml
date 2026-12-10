@@ -39,10 +39,32 @@ jobs:
             [ -n "$OZET" ] && echo "::notice title=Deneme çıktısı::${OZET}"
           done; true
 
+      - name: İmza anahtarını gizlilerden al
+        env:
+          BR_IMZA_ANAHTARI: ${{ secrets.BR_IMZA_ANAHTARI }}
+          BR_IMZA_PAROLASI: ${{ secrets.BR_IMZA_PAROLASI }}
+        run: |
+          if [ -z "$BR_IMZA_ANAHTARI" ] || [ -z "$BR_IMZA_PAROLASI" ]; then
+            echo "::error title=İmza anahtarı yok::GitHub gizlilerine BR_IMZA_ANAHTARI ve BR_IMZA_PAROLASI eklenmeli (Settings → Secrets and variables → Actions). Anahtarsız sürüm yayımlanmaz."
+            exit 1
+          fi
+          echo "$BR_IMZA_ANAHTARI" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/imza.jks"
+          echo "BR_IMZA_DOSYASI=$RUNNER_TEMP/imza.jks" >> "$GITHUB_ENV"
+
       - name: APK derle
+        env:
+          BR_IMZA_PAROLASI: ${{ secrets.BR_IMZA_PAROLASI }}
         run: |
           set -o pipefail
           ./gradlew assembleDebug --no-daemon 2>&1 | tee -a derleme.log
+          # Yayımlanan APK gerçekten yeni anahtarla mı imzalı? (deneme anahtarıyla çıkmasın)
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | tee imza.txt
+          if grep -q "CN=Android Debug" imza.txt; then
+            echo "::error title=Yanlış imza::APK deneme anahtarıyla imzalanmış; gizlileri denetle."
+            exit 1
+          fi
+          rm -f "$BR_IMZA_DOSYASI"
 
       - name: Hataları özetle
         if: failure()

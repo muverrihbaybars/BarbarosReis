@@ -27,11 +27,29 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
+      - name: İmza anahtarı (varsa)
+        env:
+          BR_IMZA_ANAHTARI: ${{ secrets.BR_IMZA_ANAHTARI }}
+        run: |
+          # Gizliler eklenmişse dal derlemesi de sabit anahtarla imzalanır (anahtarın çalıştığı
+          # böylece sürümden önce görülür); yoksa Android deneme anahtarı kullanılır.
+          if [ -n "$BR_IMZA_ANAHTARI" ]; then
+            echo "$BR_IMZA_ANAHTARI" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/imza.jks"
+            echo "BR_IMZA_DOSYASI=$RUNNER_TEMP/imza.jks" >> "$GITHUB_ENV"
+          else
+            echo "::notice title=İmza::BR_IMZA_ANAHTARI gizlisi yok; deneme anahtarıyla derleniyor."
+          fi
+
       - name: Denemeler ve derleme
+        env:
+          BR_IMZA_PAROLASI: ${{ secrets.BR_IMZA_PAROLASI }}
         run: |
           chmod +x gradlew
           set -o pipefail
           ./gradlew testDebugUnitTest assembleDebug --no-daemon 2>&1 | tee derleme.log
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | tee imza.txt
+          grep -iE "certificate (DN|SHA-256)" imza.txt | head -2 | sed 's/^/::notice title=APK imzası::/' || true
 
       - name: Hataları özetle
         if: failure()
